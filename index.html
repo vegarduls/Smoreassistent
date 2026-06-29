@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smøreassistent</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg viewBox='0 0 110 90' xmlns='http://www.w3.org/2000/svg' fill='none'><!-- Skis (back) --><path d='M10 76 Q33 74 58 74' stroke='%231a5fa8' stroke-width='2.8' stroke-linecap='round'/><path d='M50 73 Q73 72 98 70' stroke='%231a5fa8' stroke-width='2.8' stroke-linecap='round'/><!-- Back pole --><path d='M83 22 L80 52' stroke='%231a5fa8' stroke-width='2.5' stroke-linecap='round'/><path d='M78 51 L83 54 L80 52' stroke='%231a5fa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><!-- Front pole --><path d='M28 46 L10 72' stroke='%231a5fa8' stroke-width='2.5' stroke-linecap='round'/><path d='M8 71 L13 74 L10 72' stroke='%231a5fa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><!-- Left leg (back/trailing) --><path d='M54 48 Q46 60 34 74' stroke='%231a5fa8' stroke-width='6' stroke-linecap='round'/><!-- Right leg (forward/leading) --><path d='M54 48 Q62 59 68 73' stroke='%231a5fa8' stroke-width='6' stroke-linecap='round'/><!-- Torso --><path d='M64 20 Q60 32 54 48' stroke='%231a5fa8' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/><!-- Right arm (back, up-right) --><path d='M66 28 L83 22' stroke='%231a5fa8' stroke-width='5' stroke-linecap='round'/><!-- Left arm (forward, down-left) --><path d='M60 32 L28 46' stroke='%231a5fa8' stroke-width='5' stroke-linecap='round'/><!-- Head --><circle cx='66' cy='11' r='8.5' fill='%231a5fa8'/></svg>"><style>
+:root{--blue:#1a5fa8;--blue-light:#e8f0fb;--blue-mid:#3d7ec4;--green:#2e7d32;--bg:#f4f6fa;--card:#fff;--border:#d0d8e8;--text:#1a2233;--muted:#6b7a99;--radius:12px;--shadow:0 2px 12px rgba(26,95,168,0.09);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+header{background:linear-gradient(135deg,var(--blue) 0%,#0d3f77 100%);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;}
+header .logo{font-size:1.8rem;}
+header h1{font-size:1.3rem;font-weight:700;}
+header p{font-size:.8rem;opacity:.8;margin-top:1px;}
+nav{background:var(--blue);display:flex;overflow-x:auto;border-bottom:3px solid rgba(255,255,255,0.15);}
+nav button{flex:0 0 auto;background:none;border:none;color:rgba(255,255,255,0.7);padding:12px 14px;font-size:.88rem;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .2s;}
+nav button.active{color:#fff;border-bottom-color:#fff;background:rgba(255,255,255,0.08);}
+nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
+.tab{display:none;padding:16px 14px 40px;max-width:1400px;margin:0 auto;}
+#glidprosjekt{max-width:none;padding:12px 16px 40px;}
+.tab.active{display:block;}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:16px 18px;margin-bottom:14px;}
+.card h2{font-size:.95rem;font-weight:700;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:460px){.field-row{grid-template-columns:1fr;}}
+.field{margin-bottom:10px;}
+.field label{font-size:.78rem;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.field select,.field input[type="number"],.field input[type="range"],.field input[type="text"]{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-size:.92rem;color:var(--text);background:#fff;transition:border .2s;}
+.field select:focus,.field input:focus{outline:none;border-color:var(--blue-mid);}
+.temp-field{position:relative;}
+.temp-field input{padding-right:34px;}
+.temp-field .unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none;}
+.btn{display:block;width:100%;padding:12px;background:linear-gradient(135deg,var(--blue) 0%,#0d3f77 100%);color:#fff;border:none;border-radius:var(--radius);font-size:.97rem;font-weight:700;cursor:pointer;transition:opacity .2s;margin-bottom:14px;}
+.btn:hover{opacity:.9;}
+/* Location search */
+.loc-wrap{position:relative;}
+.loc-row{display:flex;gap:8px;}
+.loc-row input{flex:1;}
+.loc-row button{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 13px;font-size:.88rem;cursor:pointer;font-weight:600;white-space:nowrap;}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--blue-mid);border-radius:0 0 8px 8px;z-index:100;max-height:220px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+.autocomplete-item{padding:9px 13px;font-size:.88rem;cursor:pointer;border-bottom:1px solid var(--border);}
+.autocomplete-item:hover{background:var(--blue-light);}
+.autocomplete-item .sub{font-size:.76rem;color:var(--muted);}
+/* Weather bar */
+.weather-bar{background:var(--blue-light);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;border:1px solid #c5d8f2;}
+.w-item{text-align:center;}
+.w-label{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;}
+.w-val{font-size:1rem;font-weight:700;color:var(--blue);}
+.w-icon{font-size:1.6rem;}
+/* Hourly forecast */
+.forecast-wrap{margin-top:10px;}
+.forecast-day-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin:8px 0 4px;letter-spacing:.5px;}
+.forecast-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;}
+.forecast-scroll::-webkit-scrollbar{height:4px;}
+.forecast-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.hour-block{flex:0 0 auto;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:8px 7px;text-align:center;min-width:64px;transition:border-color .15s;cursor:default;}
+.hour-block:hover{border-color:var(--blue-mid);}
+.hour-block.selected{border-color:var(--blue);background:var(--blue-light);}
+.hour-block .h-time{font-size:.7rem;font-weight:700;color:var(--muted);}
+.hour-block .h-icon{font-size:1.3rem;margin:2px 0;}
+.hour-block .h-temp{font-size:.85rem;font-weight:700;color:var(--text);}
+.hour-block .h-prec{font-size:.68rem;color:#1565c0;}
+.hour-block .h-wind{font-size:.68rem;color:var(--muted);}
+/* Results */
+.result-header{background:linear-gradient(135deg,#1a5fa8 0%,#0d3f77 100%);color:#fff;border-radius:var(--radius) var(--radius) 0 0;padding:13px 16px;font-weight:700;}
+.result-header .match-info{font-size:.78rem;opacity:.8;margin-top:4px;font-weight:400;}
+.product-card{background:#fff;border:1.5px solid var(--border);border-top:none;padding:14px 16px;}
+.product-card:last-of-type{border-radius:0 0 var(--radius) var(--radius);}
+.product-card .rank{font-size:1.4rem;margin-right:8px;}
+.product-card .product-name{font-size:1rem;font-weight:700;}
+.product-card .product-type{font-size:.78rem;color:var(--muted);margin-top:1px;}
+.method-section{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.method-box{background:var(--bg);border-radius:8px;padding:8px 10px;}
+.method-box .method-label{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:3px;}
+.method-box .method-text{font-size:.82rem;line-height:1.45;}
+.winner-tip{background:#fffbe6;border:1px solid #ffe082;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.82rem;color:#5a4000;line-height:1.45;}
+.product-link{display:inline-block;margin-top:8px;font-size:.78rem;color:var(--blue);text-decoration:none;font-weight:600;}
+.product-link:hover{text-decoration:underline;}
+.runners-box{margin-top:10px;padding:10px 14px;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);font-size:.82rem;color:var(--muted);}
+.no-match{background:#fff8e1;border:1.5px solid #ffe082;border-radius:var(--radius);padding:16px;text-align:center;color:#7a5c00;}
+/* Bull products */
+.bull-section{margin-bottom:14px;}
+.bull-section-header{font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:5px;border-bottom:2px solid var(--border);}
+.bull-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:8px;}
+.bull-card .bc-name{font-size:.97rem;font-weight:700;}
+.bull-card .bc-temp{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:#e3f2fd;color:#1565c0;margin-left:6px;}
+.bull-card .bc-desc{font-size:.82rem;color:var(--muted);margin-top:4px;line-height:1.4;}
+.bull-card .bc-tip{font-size:.82rem;margin-top:7px;color:var(--text);line-height:1.45;background:#f8f9ff;border-radius:6px;padding:6px 9px;}
+.bull-card .bc-price{font-size:.8rem;font-weight:700;color:var(--green);margin-top:5px;}
+/* Feste */
+.feste-rec{border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border);}
+.feste-rec-header{color:#fff;padding:13px 16px;font-weight:700;}
+.feste-rec-body{background:#fff;padding:14px 16px;}
+.product-layer{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;padding:9px 11px;background:var(--bg);border-radius:8px;}
+.product-layer .layer-num{background:var(--blue);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;}
+.product-layer .layer-name{font-weight:700;font-size:.92rem;}
+.product-layer .layer-desc{font-size:.8rem;color:var(--muted);margin-top:1px;}
+.method-steps h4{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin:12px 0 7px;}
+.step{display:flex;gap:9px;margin-bottom:7px;font-size:.85rem;line-height:1.45;}
+.step-num{background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+.tip-box{background:#e8f5e9;border-radius:8px;padding:9px 12px;font-size:.83rem;color:#1b5e20;margin-top:10px;}
+.source-box{background:#f5f5f5;border-radius:8px;padding:10px 13px;margin-top:12px;font-size:.78rem;color:var(--muted);}
+.source-box a{color:var(--blue);text-decoration:none;}
+.source-box a:hover{text-decoration:underline;}
+.source-box strong{color:var(--text);}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;}
+.badge-warm{background:#fff3e0;color:#e65100;}
+.badge-cold{background:#e3f2fd;color:#1565c0;}
+.badge-mid{background:#f3e5f5;color:#6a1b9a;}
+.section-note{font-size:.8rem;color:var(--muted);margin-bottom:10px;line-height:1.5;}
+.recs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:640px){.recs-grid{grid-template-columns:1fr;}}
+.recs-col-header{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:9px 13px;border-radius:9px;margin-bottom:8px;}
+.gp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;border:1.5px solid var(--border);}
+.gp-table{width:100%;border-collapse:collapse;font-size:.77rem;}
+.gp-table th{background:#1a5fa8;color:#fff;padding:7px 10px;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:2;}
+.gp-table td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+.gp-table tr:hover td{background:#f0f5ff;}
+.gp-table tr.session-first td{background:#f5f8ff;border-top:2px solid #c5d8f2;}
+.gp-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:flex-end;}
+.gp-filter input,.gp-filter select{border:1.5px solid var(--border);border-radius:7px;padding:6px 10px;font-size:.82rem;background:#fff;color:var(--text);}
+.gp-filter input{flex:1;min-width:160px;}
+.gp-count{font-size:.75rem;color:var(--muted);margin-bottom:6px;}
+.rank-b{display:inline-block;width:22px;height:22px;border-radius:50%;font-size:.72rem;font-weight:800;text-align:center;line-height:22px;}
+.r1{background:#ffd700;color:#5a3000;}.r2{background:#c0c0c0;color:#333;}.r3{background:#cd7f32;color:#fff;}
+
+.nav-drop{position:relative;display:inline-flex;}
+.nav-drop-menu{display:none;position:fixed;top:0;left:0;background:#0d3f77;border-radius:0 0 8px 8px;min-width:170px;z-index:500;box-shadow:0 6px 20px rgba(0,0,0,0.35);border-top:2px solid rgba(255,255,255,0.2);}
+.nav-drop.open .nav-drop-menu{display:block;}
+.nav-drop-menu button{display:block;width:100%;text-align:left;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.1);border-left:none;border-right:none;border-top:none;border-radius:0 !important;color:rgba(255,255,255,0.8);}
+.nav-drop-menu button:last-child{border-bottom:none;border-radius:0 0 8px 8px !important;}
+.nav-drop-menu button:hover,.nav-drop-menu button.active{background:rgba(255,255,255,0.12);color:#fff;}
+.gp-table th.sortable{cursor:pointer;user-select:none;}
+.gp-table th.sortable:hover{background:#2471c0;}
+.sort-arrow{margin-left:4px;opacity:.5;font-size:.7rem;}
+.gp-table th.sort-asc .sort-arrow::after{content:'▲';opacity:1;}
+.gp-table th.sort-desc .sort-arrow::after{content:'▼';opacity:1;}
+.gp-table th:not(.sort-asc):not(.sort-desc) .sort-arrow::after{content:'⇅';}
+</style>
+</head>
+<body>
+<header style="position:relative">
+  <button onclick="toggleInfo()" title="Info om siden" style="position:absolute;top:10px;right:12px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.35);color:#fff;border-radius:50%;width:30px;height:30px;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:10">ℹ️</button>
+  <div class="logo" style="width:44px;height:36px;color:#fff;flex-shrink:0"><svg viewBox="0 0 110 90" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- Skis (back) -->
+  <path d="M10 76 Q33 74 58 74" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M50 73 Q73 72 98 70" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Back pole -->
+  <path d="M83 22 L80 52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M78 51 L83 54 L80 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Front pole -->
+  <path d="M28 46 L10 72" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M8 71 L13 74 L10 72" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left leg (back/trailing) -->
+  <path d="M54 48 Q46 60 34 74" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+  <!-- Right leg (forward/leading) -->
+  <path d="M54 48 Q62 59 68 73" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+  <!-- Torso -->
+  <path d="M64 20 Q60 32 54 48" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right arm (back, up-right) -->
+  <path d="M66 28 L83 22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  <!-- Left arm (forward, down-left) -->
+  <path d="M60 32 L28 46" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  <!-- Head -->
+  <circle cx="66" cy="11" r="8.5" fill="currentColor"/>
+</svg></div>
+  <div><h1>Smøreassistent</h1><p>Glidsmøring · Bull Anbefalinger · Festesmøring</p></div>
+</header>
+<nav>
+  <button class="active" onclick="showTab('bull',this)">⛷️ Gliding</button>
+  <button onclick="showTab('feste',this)">🎿 Festesmøring</button>
+  <div class="nav-drop" id="diverseDrop">
+    <button id="diverseBtn" onclick="toggleDiverse(event)">📋 Diverse ▾</button>
+    <div class="nav-drop-menu">
+      <button onclick="showTab('glidprosjekt',this)">📊 Glidprosjekt</button>
+      <button onclick="showTab('egneGlid',this)">🔬 Egne glidtester</button>
+      <button onclick="showTab('egneFeste',this)">📝 Egne festetester</button>
+      <button onclick="showTab('metnet',this)">🌤️ Granåsen nå</button>
+      <button onclick="showTab('produkter',this)">📦 Produkter</button>
+      <button onclick="showTab('smoretips',this)">🏁 Renntips</button>
+      <button onclick="showTab('generelleRad',this)">💬 Generelle råd</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== GLIDPROSJEKT TAB ===== -->
+<div id="glidprosjekt" class="tab">
+<div class="card">
+  <h2>📊 Alle testdager – Glidprosjekt</h2>
+  <p class="section-note">31 testdager (2023–2026) fra Jonas Hylens Glidprosjekt. Filtrer på snøtype, år eller produkt. <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt" target="_blank" style="color:var(--blue)">Se originaltester på Bull →</a></p>
+  <div class="gp-filter">
+    <input type="text" id="gpSearch" placeholder="Søk produkt, type eller kommentar…" oninput="filterGlidTable()">
+    <select id="gpSnow" onchange="filterGlidTable()">
+      <option value="">Alle snøtyper</option>
+      <option value="nysnø">Nysnø</option>
+      <option value="grovkornet">Grovkornet</option>
+      <option value="grov_vat">Grov, våt</option>
+      <option value="kunstsno">Kunstsnø</option>
+      <option value="kompakt_vat">Kompakt, våt</option>
+    </select>
+    <select id="gpYear" onchange="filterGlidTable()">
+      <option value="">Alle år</option>
+      <option value="2026">2026</option>
+      <option value="2025">2025</option>
+      <option value="2024">2024</option>
+      <option value="2023">2023</option>
+    </select>
+    <label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;white-space:nowrap">
+      <input type="checkbox" id="gpWinnersOnly" onchange="filterGlidTable()" style="width:auto">Kun vinnere
+    </label>
+    <button onclick="document.getElementById('gpSearch').value='';document.getElementById('gpSnow').value='';document.getElementById('gpYear').value='';document.getElementById('gpWinnersOnly').checked=false;filterGlidTable()" style="background:var(--bg);border:1.5px solid var(--border);border-radius:7px;padding:6px 12px;font-size:.8rem;cursor:pointer;white-space:nowrap">↺ Nullstill</button>
+  </div>
+  <div id="gpCount" class="gp-count">Laster…</div>
+  <div class="gp-wrap">
+    <table class="gp-table">
+      <thead><tr id="gpHead">
+        <th class="sortable" data-col="dato" onclick="sortGlid('dato')">Dato<span class="sort-arrow"></span></th>
+        <th class="sortable" data-col="temp" onclick="sortGlid('temp')">Temp<span class="sort-arrow"></span></th>
+        <th class="sortable" data-col="moisture" onclick="sortGlid('moisture')">Fukt%<span class="sort-arrow"></span></th>
+        <th class="sortable" data-col="snow" onclick="sortGlid('snow')">Snøtype<span class="sort-arrow"></span></th>
+        <th class="sortable" data-col="vaer" onclick="sortGlid('vaer')">Vær<span class="sort-arrow"></span></th>
+        <th style="min-width:160px">Kommentar til testen</th>
+        <th class="sortable" data-col="rank" onclick="sortGlid('rank')">Pl.<span class="sort-arrow"></span></th>
+        <th class="sortable" data-col="name" onclick="sortGlid('name')" style="min-width:160px">Produkt<span class="sort-arrow"></span></th>
+        <th class="sortable" data-col="type" onclick="sortGlid('type')">Type<span class="sort-arrow"></span></th>
+        <th style="min-width:140px">Pålegging</th>
+        <th style="min-width:150px">Avtagning</th>
+        <th style="min-width:140px">Tips / kommentar</th>
+      </tr></thead>
+      <tbody id="gpBody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ===== BULL TAB (MERGED GLIDING) ===== -->
+<div id="bull" class="tab active">
+
+<div class="card">
+  <h2>📍 Sted og vær</h2>
+  <div class="field">
+    <label>Søk etter sted</label>
+    <div class="loc-wrap">
+      <div class="loc-row">
+        <input type="text" id="locSearch" placeholder="Skriv stedsnavn, trykk Enter for søk…" oninput="onLocInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchNominatim(this.value,true);}" autocomplete="off">
+        <button onclick="doFetchWeather()">📡 Hent vær</button>
+      </div>
+      <div class="autocomplete-list" id="autocompleteList" style="display:none"></div>
+    </div>
+    <div style="font-size:.72rem;color:var(--muted);margin-top:3px">Forslag underveis · Trykk Enter om ingenting dukker opp</div>
+  </div>
+  <div class="field">
+    <label>Eller velg populære steder</label>
+    <select id="locationSelect" onchange="selectPreset(this.value,this.options[this.selectedIndex].text)">
+      <option value="">– Velg fra liste –</option>
+      <optgroup label="Trondheim / Nærområde">
+        <option value="63.4081,10.2660">Granåsen Idrettspark</option>
+        <option value="63.4050,10.2080">Gråkallen</option>
+        <option value="63.4310,10.3640">Bymarka (Skistua)</option>
+        <option value="63.3983,10.2767">Lianvatnet</option>
+        <option value="63.3467,10.2433">Estenstadmarka</option>
+        <option value="63.4617,10.3717">Lohove</option>
+        <option value="63.4100,10.3983">Abrahallen</option>
+        <option value="63.3617,10.3533">Nilsbyen Skistadion</option>
+        <option value="63.4183,10.2550">Falkhytta (Bymarka)</option>
+        <option value="63.3750,10.2317">Skistua Heimdal</option>
+      </optgroup>
+      <optgroup label="Sør-Trøndelag – skianlegg">
+        <option value="63.2867,10.2817">Vassfjellet Skisenter</option>
+        <option value="63.2450,11.1950">Selbuskogen Skisenter</option>
+        <option value="63.2967,10.3217">Tanem / Klæbu</option>
+        <option value="63.0583,9.8500">Meldal Skisenter</option>
+        <option value="63.3083,9.8567">Fannrem / Orkdal</option>
+        <option value="62.9667,10.2833">Støren / Gauldal</option>
+        <option value="62.5950,9.6883">Oppdal Skisenter</option>
+        <option value="62.7833,9.9167">Rennebu</option>
+        <option value="62.8333,11.3333">Ålen (Holtålen)</option>
+        <option value="62.5739,11.3833">Røros</option>
+      </optgroup>
+      <optgroup label="Nord-Trøndelag / Trøndelag nord">
+        <option value="63.4067,11.0433">Hegra IL / Stjørdal</option>
+        <option value="63.2500,11.4400">Meråker Skisenter</option>
+        <option value="63.6500,10.8500">Skatval (Stjørdal)</option>
+        <option value="63.5533,10.8800">Hommelvik / Malvik</option>
+        <option value="63.7483,11.3767">Levanger</option>
+        <option value="63.7833,11.5500">Verdal / Stiklestad</option>
+        <option value="64.0000,11.5500">Ogndal, Steinkjer</option>
+        <option value="63.9333,11.4833">Snåsa</option>
+      </optgroup>
+      <optgroup label="Oslo-området">
+        <option value="59.9632,10.6665">Holmenkollen</option>
+        <option value="59.9811,10.6878">Frognerseteren</option>
+        <option value="59.9869,10.7225">Nordmarka (Sognsvann)</option>
+        <option value="59.9738,10.6950">Tryvann</option>
+      </optgroup>
+      <optgroup label="Innlandet">
+        <option value="61.1153,10.4662">Lillehammer</option>
+        <option value="61.2167,10.7833">Sjusjøen</option>
+        <option value="61.2667,10.4667">Hafjell</option>
+        <option value="61.4667,10.1333">Kvitfjell</option>
+        <option value="61.6500,9.9500">Gålå</option>
+        <option value="62.1333,11.2333">Savalen</option>
+        <option value="61.1333,11.3667">Rena</option>
+      </optgroup>
+      <optgroup label="Sør-Norge">
+        <option value="60.5333,8.2000">Geilo</option>
+        <option value="60.3833,9.5833">Norefjell</option>
+        <option value="60.45,9.25">Vassfaret</option>
+        <option value="60.1333,8.7667">Numedal</option>
+      </optgroup>
+      <optgroup label="Midt/Nord-Norge">
+        <option value="69.6833,18.9500">Tromsø</option>
+        <option value="68.4384,17.4271">Narvik</option>
+      </optgroup>
+      <optgroup label="Vest-Norge">
+        <option value="60.2833,5.3667">Bergen (Fana)</option>
+      </optgroup>
+    </select>
+  </div>
+  <div id="weatherDisplay" style="display:none"></div>
+</div>
+
+<div class="card">
+  <h2>🌨️ Dine forhold</h2>
+  <p class="section-note">Fyll inn manuelt eller hent vær automatisk. Trykk «Finn anbefalinger» for å se resultater fra <strong>begge</strong> datakilder side om side.</p>
+  <div class="field-row">
+    <div class="field"><label>Lufttemperatur</label>
+      <div class="temp-field"><input type="number" id="bullTemp" step="0.5" min="-30" max="20" value="0"><span class="unit">°C</span></div>
+    </div>
+    <div class="field"><label>Snøtype</label>
+      <select id="bullSnow">
+        <option value="">– Velg –</option>
+        <option value="nysnø">Nysnø (fersk/finkornet)</option>
+        <option value="grovkornet">Grovkornet / omdannet</option>
+        <option value="grov_vat">Grov, våt snø</option>
+        <option value="kunstsno">Kunstsnø / blanding</option>
+        <option value="slush">Slush / veldig vått</option>
+        <option value="kompakt_vat">Kompakt, våt snø</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Snøfuktighet – <span id="bullMoistLabel">50%</span></label>
+    <input type="range" id="bullMoisture" min="0" max="100" value="50" oninput="document.getElementById('bullMoistLabel').textContent=this.value+'%'">
+  </div>
+  <button class="btn" onclick="findAllRecs()">🔍 Finn anbefalinger</button>
+</div>
+
+<div id="allRecsArea" style="display:none;margin-top:0">
+  <div style="padding:6px 16px 0;font-size:.7rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Anbefalinger fra to datakilder</div>
+  <div class="recs-grid" style="padding:8px">
+    <div>
+      <div class="recs-col-header" style="background:linear-gradient(135deg,#1a5fa8,#0d3f77);color:#fff">
+        📰 Bull 25/26-artikkelen
+        <div style="font-size:.68rem;font-weight:400;margin-top:1px;opacity:.85">Produktkategorier fra Bulls egne vurderinger</div>
+      </div>
+      <div id="bullResults"></div>
+    </div>
+    <div>
+      <div class="recs-col-header" style="background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff">
+        🧪 Glidprosjekt-testdager
+        <div style="font-size:.68rem;font-weight:400;margin-top:1px;opacity:.85">Best matchende av 31 reelle testdager med dato</div>
+      </div>
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="scoringInfo" style="margin-top:8px">
+  <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleScoring()">
+    <h2 style="margin-bottom:0">ℹ️ Slik beregnes anbefalingene</h2>
+    <span id="scoringArrow" style="font-size:1.1rem;color:var(--muted)">▼</span>
+  </div>
+  <div id="scoringBody" style="display:none;margin-top:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:#e3f2fd;border-radius:10px;padding:12px">
+        <div style="font-size:.8rem;font-weight:700;color:#1565c0;margin-bottom:5px">📰 Bull 25/26-artikkelen</div>
+        <div style="font-size:.74rem;line-height:1.6"><strong>65%</strong> temperatur (nærhet til midtpunkt i intervall)<br><strong>35%</strong> snøtype (100% match / 40% mismatch)<br>Produkter >±1°C utenfor intervallet scorer 0.</div>
+      </div>
+      <div style="background:#e8f5e9;border-radius:10px;padding:12px">
+        <div style="font-size:.8rem;font-weight:700;color:#2e7d32;margin-bottom:5px">🧪 Glidprosjekt-testdager</div>
+        <div style="font-size:.74rem;line-height:1.6"><strong>55%</strong> temperatur (–1/6 per grad, 0 ved ≥6°C)<br><strong>30%</strong> snøtype-gruppe<br><strong>15%</strong> fuktighet<br><em>Tiebreak ≤8%: nyeste test prioriteres</em></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="testStatusCard" style="margin-top:8px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Siste kjente testdag</div>
+      <div style="font-size:1rem;font-weight:700;margin-top:2px">26. feb 2026 <span style="font-size:.78rem;font-weight:400;color:var(--muted)">· 31 testdager · 2023–2026</span></div>
+    </div>
+    <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt" target="_blank"
+       style="background:linear-gradient(135deg,var(--blue),#0d3f77);color:#fff;border-radius:8px;padding:8px 14px;font-size:.82rem;font-weight:700;text-decoration:none;display:inline-block">
+      🔄 Sjekk nye tester på Bull →
+    </a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:8px">
+  <h2>🔗 Kjøp smøring hos Bull Ski &amp; Kajakk</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/glider" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">📦 Underlagsglider</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/pulver" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">💨 Toppulver</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/flytende-glider" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">💧 Flytende glider</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/festevoks" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">🎿 Festevoks</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/klister" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">🧴 Klister</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">🛒 Hele sortimentet</a>
+  </div>
+</div>
+</div>
+
+<!-- ===== SMØRETIPS TAB ===== -->
+<div id="smoretips" class="tab">
+
+<div class="card">
+  <h2>📢 Smøretips – Birkebeinerrennet 2026</h2>
+  <p class="section-note">Renna vår fra Bull Superski. <a href="https://bull-ski-kajakk.no/blogg/smoretips/smoretips-birkebeinerrennet-2026" target="_blank" style="color:var(--blue)">Les hele artikkelen →</a></p>
+  <div style="background:var(--bg);border-radius:8px;padding:12px 14px;font-size:.85rem;line-height:1.65;margin-bottom:12px">
+    <p style="margin-bottom:8px"><strong>Birken-tips fra Bull:</strong> Litt regn i forkant, litt snø, litt vind – og et godt stykke «normalt Birkenføre». Forholdene tørker opp noe i høyden, og du må regne med skiftende fører gjennom løypa.</p>
+    <div style="margin-bottom:6px">⚖️ <strong>Feste:</strong> Nok feste trygt i starten – men dekket godt nok til å komme over de tørreste partiene uten kladder</div>
+    <div style="margin-bottom:6px">🎒 <strong>Ha med i sekken:</strong> Ekstra smøring for justering, skrape i tilfelle for mye eller for tykt</div>
+    <div style="margin-bottom:6px">🏔️ <strong>Husk:</strong> Smøring som fungerer på Tingstadjordet funker sjelden i høyden</div>
+    <div>🛡️ <strong>Glid:</strong> Brede temperaturspenn og stabile produkter er viktigere enn ytterpunkt-produkter</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <span style="background:#e3f2fd;color:#1565c0;border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:600">Skigo FFR LDQ 157 (–10/+5°C)</span>
+    <span style="background:#e3f2fd;color:#1565c0;border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:600">HWK UHX Middle (–8/+2°C)</span>
+    <span style="background:#fff3e0;color:#e65100;border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:600">Skigo FFR Yellow (+varmt/vått)</span>
+    <span style="background:#e8f5e9;color:#2e7d32;border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:600">Swix PS6 (underlag)</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📢 Smøretips – Holmenkollmarsjen 2026</h2>
+  <p class="section-note">Anbefalte produkter fra Bull Superski. <a href="https://bull-ski-kajakk.no/blogg/smoretips/smoretips-holmenkollmarsjen-2026" target="_blank" style="color:var(--blue)">Se alle produkter →</a></p>
+  <div style="font-size:.83rem;color:var(--muted);margin-bottom:10px">Kalde og fine forhold forventet. Holmenkollmarsjen kjøres typisk i finkornet/kunstsnø-lignende spor.</div>
+  <div style="display:grid;gap:8px">
+    <div style="background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:700;font-size:.92rem">Toko High Performance Blue Pulver</div><div style="font-size:.78rem;color:var(--muted)">–20°/–10°C · Glid</div></div>
+      <span style="background:#e3f2fd;color:#1565c0;border-radius:6px;padding:3px 9px;font-size:.78rem;font-weight:700">1 000,-</span>
+    </div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:700;font-size:.92rem">Swix PF25 WC Pulver</div><div style="font-size:.78rem;color:var(--muted)">–15°/–6°C · Finkornet tørr snø</div></div>
+      <span style="background:#e3f2fd;color:#1565c0;border-radius:6px;padding:3px 9px;font-size:.78rem;font-weight:700">1 350,-</span>
+    </div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:700;font-size:.92rem">Swix VG35 Grønn Grunnvoks</div><div style="font-size:.78rem;color:var(--muted)">–22°/–1°C · Festevoks grunnlag</div></div>
+      <span style="background:#e8f5e9;color:#2e7d32;border-radius:6px;padding:3px 9px;font-size:.78rem;font-weight:700">120,-</span>
+    </div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:700;font-size:.92rem">Rode P38 Blue Super Extra</div><div style="font-size:.78rem;color:var(--muted)">–10°/–3°C · Festevoks</div></div>
+      <span style="background:#e8f5e9;color:#2e7d32;border-radius:6px;padding:3px 9px;font-size:.78rem;font-weight:700">169,-</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📅 Glidtester fra Bull Superski</h2>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px">Testresultatene fra Glidprosjektet er innbakt i anbefalingsalgoritmen på forsiden. Klikk for å lese testene direkte:</p>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt/glidtest-26-februar-holmenkollen-2026" target="_blank" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 13px;text-decoration:none;color:var(--text);display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600;font-size:.88rem">26. februar 2026</div><div style="font-size:.76rem;color:var(--muted)">+1°C · Regn/tåke · Vinner: SkiGo FFR Yellow</div></div><span style="font-size:.75rem;color:var(--blue)">→</span></a>
+    <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt/glidtest-15-januar-holmenkollen-2026" target="_blank" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 13px;text-decoration:none;color:var(--text);display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600;font-size:.88rem">15. januar 2026</div><div style="font-size:.76rem;color:var(--muted)">–2°C · Tåke/snøvær · Vinner: Swix PF35 Powder</div></div><span style="font-size:.75rem;color:var(--blue)">→</span></a>
+    <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt/glidtest-8-januar-holmenkollen-2026" target="_blank" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 13px;text-decoration:none;color:var(--text);display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600;font-size:.88rem">8. januar 2026</div><div style="font-size:.76rem;color:var(--muted)">–11°C · Klarvær/nysnø · Vinner: Toko HP Blue</div></div><span style="font-size:.75rem;color:var(--blue)">→</span></a>
+    <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:10px 13px;text-decoration:none;color:var(--blue);font-weight:700;font-size:.85rem;text-align:center">Se alle tester i Glidprosjektet →</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔗 Kjøp smøring hos Bull Ski & Kajakk</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/glider" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">📦 Underlagsglider</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/pulver" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">💨 Toppulver</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/flytende-glider" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">💧 Flytende glider</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/festevoks" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">🎿 Festevoks</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring/klister" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">🧴 Klister</a>
+    <a href="https://bull-ski-kajakk.no/ski/skismoring" target="_blank" style="background:var(--blue-light);border:1px solid #c5d8f2;border-radius:8px;padding:7px 12px;font-size:.83rem;color:var(--blue);font-weight:600;text-decoration:none">🛒 Hele sortimentet</a>
+  </div>
+</div>
+</div>
+
+<!-- ===== FESTE TAB ===== -->
+<div id="feste" class="tab">
+<div class="card">
+  <h2>📍 Sted og vær</h2>
+  <div class="field">
+    <label>Søk etter sted</label>
+    <div class="loc-wrap">
+      <div class="loc-row">
+        <input type="text" id="festeLocSearch" placeholder="Skriv stedsnavn, trykk Enter for søk…" oninput="onLocInputFeste(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchNominatim(this.value,true);}" autocomplete="off">
+        <button onclick="doFetchWeather()">📡 Hent vær</button>
+      </div>
+      <div class="autocomplete-list" id="autocompleteListFeste" style="display:none"></div>
+    </div>
+    <div style="font-size:.72rem;color:var(--muted);margin-top:3px">Forslag kommer underveis · Trykk Enter om ingenting dukker opp</div>
+  </div>
+  <div class="field">
+    <label>Eller velg populære steder</label>
+    <select id="locationSelectFeste" onchange="selectPreset(this.value,this.options[this.selectedIndex].text)">
+      <option value="">– Velg fra liste –</option>
+      <optgroup label="Trondheim / Nærområde">
+        <option value="63.4081,10.2660">Granåsen Idrettspark</option>
+        <option value="63.4050,10.2080">Gråkallen</option>
+        <option value="63.4310,10.3640">Bymarka (Skistua)</option>
+        <option value="63.3983,10.2767">Lianvatnet</option>
+        <option value="63.3467,10.2433">Estenstadmarka</option>
+        <option value="63.4617,10.3717">Lohove</option>
+        <option value="63.4100,10.3983">Abrahallen</option>
+        <option value="63.3617,10.3533">Nilsbyen Skistadion</option>
+        <option value="63.4183,10.2550">Falkhytta (Bymarka)</option>
+        <option value="63.3750,10.2317">Skistua Heimdal</option>
+      </optgroup>
+      <optgroup label="Sør-Trøndelag – skianlegg">
+        <option value="63.2867,10.2817">Vassfjellet Skisenter</option>
+        <option value="63.2450,11.1950">Selbuskogen Skisenter</option>
+        <option value="63.2967,10.3217">Tanem / Klæbu</option>
+        <option value="63.0583,9.8500">Meldal Skisenter</option>
+        <option value="63.3083,9.8567">Fannrem / Orkdal</option>
+        <option value="62.9667,10.2833">Støren / Gauldal</option>
+        <option value="62.5950,9.6883">Oppdal Skisenter</option>
+        <option value="62.7833,9.9167">Rennebu</option>
+        <option value="62.8333,11.3333">Ålen (Holtålen)</option>
+        <option value="62.5739,11.3833">Røros</option>
+      </optgroup>
+      <optgroup label="Nord-Trøndelag / Trøndelag nord">
+        <option value="63.4067,11.0433">Hegra IL / Stjørdal</option>
+        <option value="63.2500,11.4400">Meråker Skisenter</option>
+        <option value="63.6500,10.8500">Skatval (Stjørdal)</option>
+        <option value="63.5533,10.8800">Hommelvik / Malvik</option>
+        <option value="63.7483,11.3767">Levanger</option>
+        <option value="63.7833,11.5500">Verdal / Stiklestad</option>
+        <option value="64.0000,11.5500">Ogndal, Steinkjer</option>
+        <option value="63.9333,11.4833">Snåsa</option>
+      </optgroup>
+      <optgroup label="Oslo-området">
+        <option value="59.9632,10.6665">Holmenkollen</option>
+        <option value="59.9811,10.6878">Frognerseteren</option>
+        <option value="59.9869,10.7225">Nordmarka (Sognsvann)</option>
+        <option value="59.9738,10.6950">Tryvann</option>
+      </optgroup>
+      <optgroup label="Innlandet">
+        <option value="61.1153,10.4662">Lillehammer</option>
+        <option value="61.2167,10.7833">Sjusjøen</option>
+        <option value="61.2667,10.4667">Hafjell</option>
+        <option value="61.4667,10.1333">Kvitfjell</option>
+        <option value="61.6500,9.9500">Gålå</option>
+      </optgroup>
+    </select>
+  </div>
+  <div id="festeWeatherBar" style="margin-top:4px"></div>
+</div>
+<div class="card">
+  <h2>🎿 Festesmøring – velg forhold</h2>
+  <div class="field-row">
+    <div class="field"><label>Lufttemperatur</label>
+      <div class="temp-field"><input type="number" id="festeTemp" step="0.5" min="-30" max="20" placeholder="-2"><span class="unit">°C</span></div>
+    </div>
+    <div class="field"><label>Snøtype</label>
+      <select id="festeSnow">
+        <option value="">– Velg –</option>
+        <option value="nysnø">Nysnø / det snør</option>
+        <option value="gammel">Gammel snø / omdannet</option>
+        <option value="is">Is / hardt underlag</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Vær / nedbørtype</label>
+    <select id="festeVaer">
+      <option value="">– Velg –</option>
+      <option value="oppholdsvær">Oppholdsvær</option>
+      <option value="snøfall">Det snør aktivt</option>
+      <option value="regn">Regn / sludd</option>
+    </select>
+  </div>
+  <button class="btn" onclick="getFestesmoring()">🔍 Finn festesmøring</button>
+</div>
+<div id="festeResults"></div>
+
+<div class="card" style="margin-top:8px">
+  <h2>📚 Generelt om festesmøring</h2>
+  <div style="font-size:.85rem;line-height:1.65;color:var(--text)">
+    <p style="margin-bottom:10px"><strong>Generelle regler (Roy Pedersen, Skilandslagets smøresjef):</strong></p>
+    <div style="background:var(--bg);border-radius:8px;padding:12px 14px;margin-bottom:10px">
+      <div style="margin-bottom:6px">• <strong>Løs og fin snø + minusgrader</strong> → Tørrvoks</div>
+      <div style="margin-bottom:6px">• <strong>Minusgrader + harde/isete spor</strong> → Klister med dekning</div>
+      <div style="margin-bottom:6px">• <strong>Våt snø + plussgrader</strong> → Klister</div>
+      <div style="margin-bottom:6px">• <strong>Fallende nysnø</strong> → Vanskelig! Temperatur og luftfuktighet avgjør</div>
+      <div>• <strong>Kunstsnø</strong> → Nesten alltid klister (eller klister med tørrvoks over)</div>
+    </div>
+    <p style="margin-bottom:8px"><strong>Viktige tips:</strong></p>
+    <div style="font-size:.83rem;color:var(--muted)">
+      <div style="margin-bottom:5px">→ Legg alltid topplaget ute etter at skia er blitt kald</div>
+      <div style="margin-bottom:5px">→ Smørelommen varierer – bygg tykkere der skia er høyest (omvendt pyramide)</div>
+      <div style="margin-bottom:5px">→ Klister med dekning: start med hard klister, deretter universalklister, deretter tørrvoks</div>
+      <div>→ Omdannet grovkornet snø: universalklister med sølv er et godt tips</div>
+    </div>
+  </div>
+  <div class="source-box">
+    <strong>Kilde:</strong> <a href="https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/" target="_blank">Langrenn.com – «Festesmøring etter snøtype og temperatur»</a>, Roy Pedersen, festeansvarlig Skilandslaget (2016)
+  </div>
+</div>
+
+<div class="card">
+  <h2>📋 Produktoversikt festesmøring</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.85rem">
+    <div style="background:var(--bg);border-radius:8px;padding:10px">
+      <div style="font-weight:700;color:var(--blue);margin-bottom:5px">Klister</div>
+      <div>KB20C – Klisterbasis</div><div>KX35 – Mellomklister</div><div>KX65 – Varmklister</div><div>VM-klister – Universal</div>
+    </div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px">
+      <div style="font-weight:700;color:var(--blue);margin-bottom:5px">Hard voks</div>
+      <div>VG30 – Grunnvoks</div><div>V40 – Rød/kald</div><div>V45 – Universal</div><div>V55 – Lilla/myk</div><div>V60 – Gul/varm</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== METNET TAB ===== -->
+<div id="metnet" class="tab" style="padding:0;max-width:100%">
+  <div style="background:var(--blue);color:#fff;padding:10px 14px;font-size:.85rem;font-weight:600">🌤️ Granåsen nå – Metnet</div>
+  <iframe src="https://embed.metnet.no/?dash=otItgiNuM5" style="width:100%;height:calc(100vh - 120px);border:none;display:block" loading="lazy" title="Metnet værkart"></iframe>
+</div>
+
+<script>
+/* ==================== TEST DATA ==================== */
+const testData=[
+{dato:"2026-02-26",tempLuft:1,moisture:85,snowType:"grov_vat",vaer:"regn",comment:"Regn og tåke på testdagen. 96% snøfukt i sporet og 71% på toppen. SkiGo FFR Yellow pulver soleklar vinner på glid og feeling.",products:[{rank:1,name:"SkiGo FFR Yellow",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår/rotor stål/rotor nylon",tip:"Dryss på og varm inn 200°. Sikle og børst rotor hestehår og stål, avslutt rotor blå nylon."},{rank:2,name:"SkiGo FFR Yellow + SkiGo CM26",type:"Pulver + Blokk",paaleg:"Jern 200° + jern 120°",avtagning:"Rotor hestehår/rotor stål/rotor nylon",tip:"Ingen heving vs ren FFR Yellow."},{rank:3,name:"Star Next Dark Wet",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår/rotor stål/rotor nylon",tip:""}]},
+{dato:"2026-01-15",tempLuft:-2,moisture:27,snowType:"nysnø",vaer:"snøvær",comment:"Tåke og lett snøvær med medium snøkorn. Swix PF35 Powder testens beste produkt, Vola NSD2325 nærmeste utfordrer.",products:[{rank:1,name:"Swix PF35 Powder",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår → rotor stål → rotor nylon",tip:"Swix PS6 smeltet inn som underlag 200°."},{rank:2,name:"Vola NSD2325",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår → rotor stål → rotor nylon",tip:""},{rank:3,name:"Toko Jet Mid",type:"Flytende",paaleg:"Spray → tørk 20 min",avtagning:"Ingen børsting",tip:"Best på feeling."}]},
+{dato:"2026-01-08",tempLuft:-11,moisture:20,snowType:"nysnø",vaer:"sol",comment:"Klarvær, finkornet kald nysnø med kunstsnø i bunn. Toko HP Blue og Rex NFX 21G tilnærmet like på glid, Toko HP Blue vant på total feeling.",products:[{rank:1,name:"Toko High Performance Blue",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår → rotor stål → rotor nylon",tip:"Dryss på og varm inn 200°. Rotor hestehår, stål, nylon."},{rank:2,name:"Rex NFX 21G",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår → rotor stål → rotor nylon",tip:""},{rank:3,name:"Toko Jet Cold",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor hestehår → rotor stål → rotor nylon",tip:""}]},
+{dato:"2025-03-27",tempLuft:8,moisture:95,snowType:"grov_vat",vaer:"sol",comment:"Test av liquid og pulver på vått og skitten snø i Holmenkollen.",products:[{rank:1,name:"Skigo GRP",type:"Liquid",paaleg:"Svamp på flaske / tørke 15 min",avtagning:"Finstål håndbørste + hestehår rotor og nylon rotor",tip:"Påfør med svamp. La herde 15 min. Finstålbørste 3-4 drag, rotor hestehår og nylon."},{rank:2,name:"Swix PC100",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor Stål/hestehår + finstål + rotor nylon",tip:""},{rank:3,name:"Skigo LDQ",type:"Liquid",paaleg:"Jern 200°",avtagning:"Rotor Stål/hestehår + finstål + rotor nylon",tip:""}]},{dato:"2025-02-27",tempLuft:2,moisture:68,snowType:"grov_vat",vaer:"",comment:"Test av topplag inn mot Holmenkollmarsjen.",products:[{rank:1,name:"Skigo LDQ 157 3.0",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor nylon",tip:"Dryss på og varm inn 200°. Sikle og børst stål/hestehår/stål/nylon."},{rank:2,name:"Rex NFX11",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor nylon",tip:""},{rank:3,name:"Toko High Performance Powder Yellow",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor nylon",tip:""}]},{dato:"2025-02-25",tempLuft:2,moisture:63,snowType:"grov_vat",vaer:"overskyet",comment:"Undertest Holmenkollmarsjen/Vasaloppet. Våt og grov snø.",products:[{rank:1,name:"Skigo GRP + Skigo FFC gul",type:"Liquid + Glider",paaleg:"Filt + jern 200°",avtagning:"Rotor hestehår/Stål + Stål hånd/rotor stål",tip:"Skigo GRP ga stor heving – klart bedre enn ren FFC gul."},{rank:2,name:"Rex NF Sisu White",type:"Glider",paaleg:"Jern 200°",avtagning:"Rotor Hestehår / Rotor Stål / Rotor nylon",tip:""},{rank:3,name:"Rode Endurance",type:"Glider",paaleg:"Jern 200°",avtagning:"Rotor hestehår / rotor stål",tip:""}]},{dato:"2025-02-20",tempLuft:-4,moisture:37,snowType:"grovkornet",vaer:"overskyet",comment:"Ned mot -7°C om natten, stigende utover morgenen. Høy luftfuktighet.",products:[{rank:1,name:"Star Next Mid",type:"Liquid",paaleg:"Filt x 2 lag",avtagning:"Fin stålbørste hånd / rotor blå nylon",tip:"Rist flasken. Påfør med filt. Tørk 20 min. Fin stål + rotor blå nylon."},{rank:2,name:"Skigo LDQ 157 3.0",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor Hestehår / Rotor Stål / Rotor nylon",tip:""},{rank:3,name:"Star Next Mid (jern inn)",type:"Liquid",paaleg:"Filt + jern 120°",avtagning:"Fin stålbørste / rotor nylon",tip:""}]},{dato:"2025-02-13",tempLuft:-4,moisture:34,snowType:"grovkornet",vaer:"sol",comment:"Noen minusgrader om natten, stiger mot null. Lite som skilte Skigo LDQ og Star Next Med.",products:[{rank:1,name:"Skigo LDQ 157 3.0",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor hestehår/rotor stål/Rotor nylon",tip:"Dryss på og varm inn 200°."},{rank:2,name:"Star Next Med",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor nylon",tip:""},{rank:3,name:"HWK UHX Rød",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor Nylon",tip:""}]},{dato:"2025-02-06",tempLuft:2,moisture:38,snowType:"grovkornet",vaer:"sol",comment:"Kaldt om natten, stigende mot pluss.",products:[{rank:1,name:"HWK UHX Rød",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor hestehår/rotor stål/Rotor nylon",tip:"HWK UHX rød pulver på topp igjen."},{rank:2,name:"Rex Sisu White",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor nylon",tip:""},{rank:3,name:"Toko High Performance Powder Red",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål hånd/Rotor Hestehår/Rotor Stål/Rotor Nylon",tip:""}]},{dato:"2025-01-30",tempLuft:-1.5,moisture:28,snowType:"grovkornet",vaer:"tåke",comment:"Etter regn/mildvær fryst på og tørket opp.",products:[{rank:1,name:"Skigo LDQ 157 3.0",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor Hestehår / rotor stål / Rotor nylon",tip:"Dryss på og varm inn 200°."},{rank:2,name:"Swix hvit marathon + Swix TS6",type:"Pulver + spray",paaleg:"Jern 200° + spray med filtkoss",avtagning:"Rotor Hestehår / Stål / Nylon / Fleece / blå nylon",tip:""},{rank:3,name:"Swix PS6",type:"Glider",paaleg:"Swix Wax Machine + jern 200°",avtagning:"Rotor Hestehår / Stål / Rotor Nylon",tip:""}]},{dato:"2025-01-16",tempLuft:4,moisture:44,snowType:"grovkornet",vaer:"sol",comment:"Relativt jevnt. Klar fordel med flytende topping.",products:[{rank:1,name:"HWK Powder UXH Warm + HWK Liquid UHX Warm",type:"Pulver + Flytende",paaleg:"Jern 200°, spray, filt, tørke 60 min",avtagning:"Rotor Hestehår / Fin stål / Nylon + Rotor nylon",tip:"Fordel pulver, jern 200°. Spray flytende, fordel med filtkork."},{rank:2,name:"Skigo LDQ 157 3.0",type:"Pulver",paaleg:"Jern 200°",avtagning:"Rotor Hestehår / Fin stål / Rotor nylon",tip:""},{rank:3,name:"Swix TSP10 + Toko Jet Warm",type:"Pulver + Flytende",paaleg:"Jern 200° + spray + tørke 60 min",avtagning:"Rotor Stål / Hestehår / Nylon",tip:""}]},{dato:"2025-01-09",tempLuft:-3,moisture:24,snowType:"nysnø",vaer:"sol",comment:"Tre runder 8er-serie. HWK Rød knepent best.",products:[{rank:1,name:"HWK Rød",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål + rotor hestehår og rotor blå nylon",tip:"Fordel pulveret, jern 200°. Stål, hestehår, avslutt blå nylon."},{rank:2,name:"Toko High Performance Powder Red",type:"Pulver",paaleg:"Jern 200°",avtagning:"Stål + rotor hestehår og rotor blå nylon",tip:""},{rank:3,name:"Star Next Med",type:"Pulver",paaleg:"Jern 200°",avtagning:"Fin stål + rotor hestehår og rotor blå nylon",tip:""}]},{dato:"2024-12-14",tempLuft:-5,moisture:96,snowType:"kunstsno",vaer:"overskyet",comment:"Jevnt mellom de fire første. Overraskende at liquid var best.",products:[{rank:1,name:"Skigo FFR Racing Liquid Blue",type:"Liquid",paaleg:"Svamp på flaske, rotor fleece",avtagning:"Fin stålbørste for hånd, nylon rotor",tip:"Påfør med svampen, tørketid 30 min. 2-3 drag finstål, rotor nylon."},{rank:2,name:"Holmenkol Syntec FF1 Powder Red",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:""},{rank:3,name:"Star Next Race Med Powder",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:""}]},{dato:"2024-03-07",tempLuft:2,moisture:69,snowType:"grovkornet",vaer:"sol",comment:"Test av nye Toko-produkter med ulike metodikker.",products:[{rank:1,name:"Rex G41",type:"Liquid",paaleg:"Svamp på flaske + rotor filt",avtagning:"Fin stål + rotor hestehår og rotor blå nylon",tip:"Legg jevnt med svamp. La herde 6 timer. Rotorfilt, drag fin stål."},{rank:2,name:"Rex NF41",type:"Liquid",paaleg:"Filtkloss + rotor filt",avtagning:"Fin stål + rotor hestehår og rotor blå nylon",tip:""},{rank:3,name:"Toko Jet Powder Yellow + Toko Jet Liquid Yellow",type:"Pulver+Liquid",paaleg:"Jern 180° + 2 lag spray",avtagning:"Rotor hestehår, stål, nylon",tip:""}]},{dato:"2024-02-22",tempLuft:2,moisture:99,snowType:"grov_vat",vaer:"regn",comment:"Pulver og flytende i regnvær. Overraskende tett i toppen.",products:[{rank:1,name:"Swix TSP10 pulver + HS10 Liquid",type:"Pulver + Liquid",paaleg:"Jern 200°, filtpad, rotor fleece",avtagning:"Hestehår/stål på pulver, fin stål/nylon på liquid",tip:"TSP10 på 200°, HS10L med filtkoss, tørk 20 min, rotor fleece."},{rank:2,name:"Toko High Performance Yellow",type:"Liquid",paaleg:"Filtpad, rotor fleece",avtagning:"Fin stål og rotor nylon",tip:""},{rank:3,name:"Rex NFX 11",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:""}]},{dato:"2024-02-15",tempLuft:-1,moisture:99,snowType:"nysnø",vaer:"overskyet",comment:"Test av underlagsglider på fart og slitasje. Langløp.",products:[{rank:1,name:"Swix Hvit Marathon + TSP7",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:"Jern 200°. Siklet, rotor hestehår/stål/hestehår. Polert blå nylon."},{rank:2,name:"Vauhti GW Polar Liquid + TSP7",type:"Liquid",paaleg:"Fra flaske + rotor filt",avtagning:"Fin stål og blå nylon",tip:""},{rank:3,name:"Blank + TSP7",type:"Base",paaleg:"–",avtagning:"–",tip:""}]},{dato:"2024-02-02",tempLuft:0,moisture:99,snowType:"nysnø",vaer:"snøvær",comment:"Veldig jevnt topp 3. Gule produkter hever seg varmere/våtere.",products:[{rank:1,name:"Toko High Performance Yellow",type:"Liquid",paaleg:"Filtkloss + rotor filt",avtagning:"Fin stål hånd + nylon rotor",tip:"Filtkoss, la herde 20 min, rotorfilt. Lette drag fin stål, poler blå nylon."},{rank:2,name:"Swix TS10L",type:"Flytende",paaleg:"Filtkloss + rotor filt",avtagning:"Nylon rotor",tip:""},{rank:2,name:"Rex G41",type:"Flytende",paaleg:"Filtkloss + rotor filt",avtagning:"Fin stål hånd + nylon rotor",tip:""}]},{dato:"2024-02-01",tempLuft:1,moisture:99,snowType:"nysnø",vaer:"sol",comment:"Skigo bra for langløp (slitestyrke).",products:[{rank:1,name:"Rex NF11",type:"Flytende",paaleg:"Filtkloss + rotor filt",avtagning:"Fin stål hånd + nylon rotor",tip:"Filtkoss, la herde 20 min, rotorfilt. Drag fin stål, poler blå nylon."},{rank:2,name:"Maplus BP1 HOT",type:"Flytende",paaleg:"Filtkloss + rotor filt",avtagning:"Fin stål hånd + nylon rotor",tip:""},{rank:3,name:"Skigo FFR Gul",type:"Glider",paaleg:"Jern 200°",avtagning:"Hestehår + Fin stål rotor + Nylon rotor",tip:""}]},{dato:"2024-01-26",tempLuft:-1,moisture:99,snowType:"nysnø",vaer:"snøvær",comment:"Tre produkter skilte seg ut. Swix PS6 som underlag.",products:[{rank:1,name:"Skigo FFR Red",type:"Glider",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:"Lagt på 200°. Siklet, hestehår og stål rotor."},{rank:2,name:"Swix TSP7",type:"Glider",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:"Lagt på 200°. Hestehår og stål rotor."},{rank:2,name:"Rode Endurance + Rode RXL Warm",type:"Glider+Liquid",paaleg:"Jern 155°, filtpad + filt rotor",avtagning:"Hestehår/stål + Finstål, blå nylon",tip:""}]},{dato:"2024-01-25",tempLuft:1,moisture:74,snowType:"grovkornet",vaer:"sol",comment:"Veldig lite skilte de 4 beste.",products:[{rank:1,name:"Toko High Performance Powder Yellow",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:"Lagt på 200°. Siklet, hestehår og stål rotor."},{rank:1,name:"Vauhti Race LDR New Snow",type:"Liquid",paaleg:"Svamp på flaske, rotorfilt",avtagning:"Finstål, blå nylon",tip:"Rotorfilt, to drag finstål, poler blå nylon."},{rank:3,name:"Skigo FFR Red Liquid",type:"Liquid",paaleg:"Svamp på flaske, rotorfilt",avtagning:"Finstål, blå nylon",tip:""}]},{dato:"2024-01-18",tempLuft:-7.2,moisture:68,snowType:"nysnø",vaer:"sol",comment:"Jevnt mellom de to beste.",products:[{rank:1,name:"Skigo FFR Blue Powder",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:"Lagt på 200°. Sikle, børst hestehår og stål rotor."},{rank:2,name:"Toko High Performance Powder Blue",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:""},{rank:3,name:"Swix TSP5",type:"Glider",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:""}]},{dato:"2024-01-11",tempLuft:-4.8,moisture:57,snowType:"kunstsno",vaer:"lett_skyet",comment:"Klar vinner. Retestet etter 5 km – marginene økte.",products:[{rank:1,name:"Skigo LDQ 157 3.0",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:"Lagt med 200 grader. Sikle og børste hestehår og stål rotor."},{rank:2,name:"Rode RXL Warm",type:"Liquid",paaleg:"Filtkloss og rotor fleece",avtagning:"Fin stål og rotor nylon",tip:""},{rank:3,name:"Holmenkol Syntec FF1 Powder Red",type:"Pulver",paaleg:"Jern 200°",avtagning:"Hestehår og stål rotor",tip:""}]},{dato:"2023-03-14",tempLuft:-2,moisture:80,snowType:"nysnø",vaer:"lett_skyet",comment:"Finkornet nysnø. Glider bedre enn liquid.",products:[{rank:1,name:"Toko HP Performance Gul glider",type:"Glider",paaleg:"Jern 130°",avtagning:"Stål, kobber og lilla nylon",tip:"Lagt med 130°, to ganger. Avkjøl 20 min, sikle og børst."},{rank:2,name:"Maplus HP3 Yellow",type:"Glider",paaleg:"Jern 130°",avtagning:"Stål, kobber og lilla nylon",tip:""},{rank:3,name:"Swix TSP6",type:"Glider",paaleg:"Jern 160°",avtagning:"Stål, kobber og lilla nylon",tip:""}]},{dato:"2023-03-03",tempLuft:5,moisture:47,snowType:"grovkornet",vaer:"sol",comment:"Finkornet snø i mildvær, men snøen holder seg kald.",products:[{rank:1,name:"Toko High Performance Yellow",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Rotor blå nylon",tip:"Filtkoss, la herde 20 min, rotorfilt. Avslutt rotor blå nylon."},{rank:2,name:"Toko testprodukt",type:"Pulver",paaleg:"Jern 160°",avtagning:"Rotor stål/hestehår",tip:""},{rank:3,name:"Red Creek Violet Liquid",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Rotor blå nylon",tip:""}]},{dato:"2023-02-09",tempLuft:1,moisture:30,snowType:"grovkornet",vaer:"lett_skyet",comment:"Jevnt mellom de tre beste.",products:[{rank:1,name:"Maplus BP1 Hot",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Rotor Blå Nylon",tip:"Drypp på, utjevn filt, la herde 20 min, rotorfilt. Poler blå nylon."},{rank:2,name:"Swix TS10L",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Rotor Blå Nylon",tip:""},{rank:3,name:"Toko HP Warm Glider + Liq",type:"Glider+Liquid",paaleg:"Jern 120°, filt, rotorfilt",avtagning:"Siklet, rotor stål/hestehår / Rotor Blå Nylon",tip:""}]},{dato:"2023-02-02a",tempLuft:-1,moisture:40,snowType:"grovkornet",vaer:"sol",comment:"Jevnt i toppen. Red Creek Violet vant begge tester.",products:[{rank:1,name:"Red Creek Violet Liquid",type:"Liquid",paaleg:"Filtkoss + rotorfilt",avtagning:"Rotor blå nylon",tip:"Utjevn filtkoss, rett på rotorfilt. La herde 20 min. Poler rotor blå nylon."},{rank:2,name:"Toko HP Gul glider",type:"Glider",paaleg:"Jern 120°",avtagning:"Stål, nylon, ull",tip:""},{rank:3,name:"Swix TS6 Liquid",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Rotor blå nylon",tip:""}]},{dato:"2023-02-02b",tempLuft:-5,moisture:89,snowType:"nysnø",vaer:"snøvær",comment:"Solklar vinner! Glidervarianter hevet seg med nysnøen.",products:[{rank:1,name:"Swix TSP 6",type:"Glider",paaleg:"Jern 160°",avtagning:"Stål, nylon, ull",tip:"Dryss på, jern 160°. Sikling og børsting. Avslutt rotor ull."},{rank:2,name:"Toko HP Gul glider",type:"Glider",paaleg:"Jern 120°",avtagning:"Stål, nylon, ull",tip:""},{rank:3,name:"Swix TS6 Liquid",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Rotor blå nylon",tip:""}]},{dato:"2023-01-27",tempLuft:-4,moisture:21,snowType:"grovkornet",vaer:"sol",comment:"Veldig jevnt. Raske og skarpe forhold på omdannet snø.",products:[{rank:1,name:"Rex G41",type:"Liquid",paaleg:"Svamp på flaske, rotorfilt",avtagning:"Fin stål, rotor blå nylon",tip:"Utjevn svamp. La herde 20 min, rotorfilt. Drag fin stål. Poler blå nylon."},{rank:2,name:"Maplus BP1 Med",type:"Liquid",paaleg:"Utjevnet med filt, rotorfilt",avtagning:"Fin stål, rotor blå nylon",tip:""},{rank:3,name:"Skigo FFR Warm",type:"Liquid",paaleg:"Jern 160°",avtagning:"Sikling, rotor stål",tip:""}]},{dato:"2023-01-19",tempLuft:-1.9,moisture:23,snowType:"nysnø",vaer:"tåke",comment:"Litt nysnø, test i nykjørte spor.",products:[{rank:1,name:"Toko HP Red Liquid",type:"Liquid",paaleg:"Utjevn med filt, rotorfilt",avtagning:"Fin stål, rotor blå nylon",tip:"Drypp, utjevn filtkoss, la herde 20 min, rotorfilt. Lette drag fin stål. Poler blå nylon."},{rank:2,name:"Swix Marathon White glider",type:"Glider",paaleg:"Jern 160°",avtagning:"Sikling, rotor stål",tip:""},{rank:3,name:"Red Creek FF Violet Liquid",type:"Liquid",paaleg:"Utjevn med filt, rotorfilt",avtagning:"Rotor blå nylon",tip:""}]},{dato:"2023-01-13",tempLuft:2,moisture:55,snowType:"kompakt_vat",vaer:"tåke",comment:"Våt snø med sludd. Glider presterte bedre.",products:[{rank:1,name:"Red Creek +15→+1 Liquid",type:"Liquid",paaleg:"Utjevn med filt, rotorfilt",avtagning:"Fin stål, Rotor blå nylon",tip:"Drypp, filtkoss, la herde, rotorfilt. Lette drag fin stål. Poler blå nylon."},{rank:2,name:"Toko HP Gul",type:"Glider",paaleg:"Jern 160°",avtagning:"Sikling, rotor stål",tip:""},{rank:3,name:"Start RG Ultra Rød + liquid",type:"Glider+Liquid",paaleg:"Glider jern 120°, liquid lag oppå",avtagning:"Sikling, rotor stål",tip:""}]},{dato:"2023-01-10",tempLuft:-1,moisture:30,snowType:"grovkornet",vaer:"tåke",comment:"Gliderpulver markant bedre enn liquid. Noe sludd.",products:[{rank:1,name:"Skigo FFR Red",type:"Glider (pulver)",paaleg:"Jern 160°",avtagning:"Rotor hestehår/stål",tip:"Dryss på, 160°, én gang. Avkjøl 20 min, sikle og børst rotor hestehår/stål."},{rank:2,name:"Skigo FFR Red + Swix TS10L",type:"Glider+Liquid",paaleg:"Jern 160° + filt, rotorfilt",avtagning:"Rotor hestehår/stål og ull",tip:""},{rank:3,name:"Rex GH41",type:"Liquid",paaleg:"Svamp på flaske, rotorfilt",avtagning:"Fin stål, rotor blå nylon",tip:""}]}];
+
+/* ==================== BULL PRODUCTS DATA ==================== */
+const bullData={
+underlag:[
+{name:"Swix PS6 Blå Glider",tempMin:-12,tempMax:10,snow:["grovkornet","nysnø","grov_vat","kunstsno"],desc:"Legendarisk allround-glider. Brukes alltid i grunnprepp. Best fra -5 til +10 på gammel og ny snø.",tip:"Varmes alltid inn på 200°C.",price:"300,-",url:"swix+ps6+blue+glider+180g"},
+{name:"Rex NF21 Blue Glider",tempMin:-8,tempMax:-2,snow:["grovkornet","nysnø","kunstsno"],desc:"Testet enda litt bedre enn PS6 i oppgitt temperaturspenn -2 til -8.",tip:"God på omdannet og kunstsnø.",price:"699,-",url:"rex+nf21+blue+glider"},
+{name:"Skigo Cold Power Booster",tempMin:-20,tempMax:-8,snow:["nysnø","grovkornet"],desc:"Helt ny denne sesongen. Skikkelig heving under pulvere. Lovende på kald snø.",tip:"Foreløpig solid data, spesielt kald finkornet snø. Ryktes at den fungerer på varmt også.",price:"1399,-",url:"skigo+cold+power+booster"},
+{name:"Vauhti Pure One Polar Glider",tempMin:-25,tempMax:-5,snow:["nysnø","grovkornet"],desc:"Rimeligere alternativ til UP Polar. Har faktisk slått UP i noen tester.",tip:"Historisk trofast underlagsglider på kald og finkornet snø.",price:"499,-",url:"vauhti+pure+one+polar+glider"},
+{name:"Swix Marathon Hvit",tempMin:-6,tempMax:0,snow:["nysnø","grovkornet"],desc:"Legendarisk. Brukes med jern og ull. Ferskere snø -6 til 0 er den skikkelig god.",tip:"Ull på før påføring av pulver eller flytende. God slitestyrke.",price:"750,-",url:"swix+marathon+hvit+fluorfri+glider"},
+{name:"Skigo FFC Yellow Glider",tempMin:-1,tempMax:20,snow:["grov_vat","kompakt_vat"],desc:"Underlagsglider som testet bra på grovkornet og våt snø. Lager157 har hatt suksess.",tip:"Varm inn på 120°C, la bli skikkelig kald, sikle og børst finstål.",price:"549,-",url:"skigo+ffc+yellow+glider"},
+{name:"Skigo CM26 Glider",tempMin:3,tempMax:15,snow:["grov_vat","kompakt_vat","grovkornet"],desc:"Nytt 2026. Kan brukes som underlag, topplag eller alene. Spesielt under flytende – vinnerski.",tip:"Ha-produkt for vår og varmt/vått føre.",price:"1499,-",url:"skigo+cm26+glider"}
+],
+pulver_kald:[
+{name:"Toko High Performance Blue Pulver",tempMin:-20,tempMax:-10,snow:["nysnø","grovkornet","kunstsno"],desc:"Gammel favoritt. Alt av kald snø fungerer den på. Alltid høyt på testing.",tip:"Sjeldent den faller ut. Brukes på raceprepp på kalde skirenn.",price:"1000,-",url:"toko+high+performance+blue+pulver"},
+{name:"HWK Prototype C9 Pulver",tempMin:-25,tempMax:-7,snow:["grovkornet","nysnø"],desc:"Bra på mikset snø ved medium-lav snøfukt. Best rundt -10 med noe grov/rask snø.",tip:"Oppgitt temp er litt for kaldt – vi mener den klarer seg best rundt -10.",price:"2000,-",url:"hwk+prototype+c9+pulver"},
+{name:"HWK Prototype C8 Pulver",tempMin:-20,tempMax:-8,snow:["grovkornet","kunstsno"],desc:"Nesten likt C9. Skikkelig bra på kalde men blanke spor (Birken 2025).",tip:"Prøv ved kald, blank kunstsnø.",price:"2000,-",url:"hwk+prototype+c8+pulver"},
+{name:"Swix PC25 World Cup Pulver",tempMin:-8,tempMax:10,snow:["grovkornet","kunstsno"],desc:"Bra på skikkelig kald og eldre snø. Kun testet på stadion (naturlig grovere snø).",tip:"Grovkornet og gammel snø – styr mot dette.",price:"1350,-",url:"swix+pc25+world+cup+pulver"}
+],
+pulver_medium:[
+{name:"Skigo FFR LDQ 157 3.0",tempMin:-10,tempMax:5,snow:["nysnø","grovkornet","grov_vat","kunstsno","kompakt_vat"],desc:"Favoritt! Skal du kun ha ett pulver – dette er det. Ekstremt bredt fra -10 til +5.",tip:"Grovkornet om den skal under -5. Tåler nysnø. Suverent i klassen.",price:"1199,-",url:"skigo+ffr+ldq+157+3+0+pulver"},
+{name:"Rex NFX 21G Black Pulver",tempMin:-8,tempMax:3,snow:["nysnø","grovkornet"],desc:"Skikkelig bra på fallende nysnø i oppgitt temperaturområde.",tip:"Bruk ved nysnø! Svært god i dette vinduet.",price:"1099,-",url:"rex+nfx+21g+black+pulver"},
+{name:"Toko High Performance Red Pulver",tempMin:-16,tempMax:2,snow:["grovkornet","kunstsno","nysnø"],desc:"Stolt på i flere år. Svært stabil, nærmest alltid med på alle tester.",tip:"Spesielt på noe omdannet og eldre snø -10 til 0. Tåler nysnø bra.",price:"1000,-",url:"toko+high+performance+red+pulver"},
+{name:"HWK UHX Powder Middle (Rød)",tempMin:-8,tempMax:2,snow:["grovkornet","kunstsno"],desc:"Skikkelig bra pulver. Nesten alltid helt i toppen på oppgitt temp.",tip:"Testet bra på enda kaldere enn oppgitt på eldre snø.",price:"2000,-",url:"hwk+uhx+powder+middle+glider"},
+{name:"Star Next Powder Race Med",tempMin:-8,tempMax:-3,snow:["grovkornet","nysnø"],desc:"Nærmest alltid solid i oppgitt temperaturområde. Liten edge på ferskere snø.",tip:"Pålitelig og jevn performer.",price:"699,-",url:"star+next+powder+race+med"},
+{name:"Vauhti Race Pink Pulver",tempMin:-4,tempMax:3,snow:["grovkornet"],desc:"Testet for første gang denne sesongen. Bra på grovkornet snø, også kaldere enn oppgitt.",tip:"Ny favoritt på mellomføre.",price:"1349,-",url:"vauhti+race+pink+pulver"},
+{name:"Rex NFX Sisu White Pulver",tempMin:-8,tempMax:5,snow:["grovkornet","nysnø","grov_vat"],desc:"Greit alene. Spesielt suksess blandet med NFX11 rundt 0 grader.",tip:"Bland med NFX11 for ekstra effekt rundt null.",price:"1399,-",url:"rex+nfx+sisu+white+pulver"},
+{name:"Toko Jet Powder Top Finish Mid",tempMin:-10,tempMax:0,snow:["nysnø"],desc:"God på fallende/fersk nysnø. Fungerer KUN på fersk og fallende nysnø.",tip:"Styr unna om snøen er noe omdannet.",price:"1500,-",url:"toko+jet+powder+top+finish+mid+topping"}
+],
+pulver_varm:[
+{name:"Skigo FFR Yellow Pulver",tempMin:-1,tempMax:20,snow:["grov_vat","grovkornet","kompakt_vat"],desc:"Skikkelig bra på mange skirenn. Suksess blandet med LDQ ved kaldere/raskere snø.",tip:"Bland med LDQ for litt kaldere og raskere snø.",price:"1199,-",url:"skigo+ffr+yellow+pulver"},
+{name:"Rex NFX 11 Yellow Pulver",tempMin:-5,tempMax:10,snow:["grovkornet","nysnø","grov_vat"],desc:"Slugger blandet med Sisu White rundt 0 grader på eldre og fersk snø.",tip:"Bland med NFX Sisu White for dobbelt effekt!",price:"549,-",url:"rex+nfx+11+yellow+pulver"},
+{name:"Swix PF100 WC Pulver",tempMin:-4,tempMax:4,snow:["nysnø","grov_vat"],desc:"Bra på fallende/seig snø rundt 0, og ferskere snø som blir fuktig.",tip:"Spesielt godt ved aktiv nedbør og fuktig nysnø.",price:"1350,-",url:"swix+pf100+wc+pulver"},
+{name:"HWK UHX Powder Warm",tempMin:0,tempMax:10,snow:["grov_vat","grovkornet","kompakt_vat"],desc:"Veldig bra på pluss. Testet bra på eldre snø på minussiden. Kan blandes med Middle.",tip:"Bland med Middle for å gjøre den bedre på minussiden.",price:"2000,-",url:"hwk+uhx+powder+warm+glider"}
+],
+flytende:[
+{name:"Toko Jet Liquid Top Finish Mid",tempMin:-10,tempMax:0,snow:["nysnø"],desc:"Svært allsidig liquid. Leverer på fallende nysnø med litt fuktighet. Legges vått i 2 lag.",tip:"2 lag for best effekt. Fungerer alene og som topping.",price:"1350,-",url:"toko+jet+liquid+top+finish+mid+topping"},
+{name:"Star Next Liquid Race Med",tempMin:-8,tempMax:-3,snow:["grovkornet","nysnø"],desc:"Sikker og god liquid på universale føre. Ofte i toppen på tester.",tip:"Legg 2x, poler med ull mellom. Funker som under- og topplag.",price:"699,-",url:"star+next+liquid+race+med"},
+{name:"HWK UHX Liquo Spray Warm",tempMin:-2,tempMax:10,snow:["grov_vat","kompakt_vat","grovkornet"],desc:"En av markedets sterkeste varme sprays. Toppresultater på vått føre.",tip:"Når føret blir skikkelig vått – ofte førstevalg.",price:"2000,-",url:"hwk+skiwax+uhx+liquo+spray+warm+glider"},
+{name:"HWK UHX Liquo Spray Cold",tempMin:-15,tempMax:-5,snow:["nysnø","grovkornet","kunstsno"],desc:"Kald spray fra HWK. Sterk på kald kunstsnø og tørr natursnø.",tip:"Brukes som topping på kald finkornet snø.",price:"2000,-",url:"hwk+skiwax+uhx+liquo+spray+cold+glider"},
+{name:"Star Next Liquid Race Warm",tempMin:-5,tempMax:0,snow:["grovkornet","nysnø"],desc:"Sterk flytende på omdannet og nyere nysnø rundt null. Effektiv som underlag for pulver.",tip:"Legg 2 lag med ulling mellom for optimal finish.",price:"699,-",url:"star+next+liquid+race+warm"},
+{name:"Swix Marathon Flytende Glider",tempMin:-6,tempMax:1,snow:["nysnø","grovkornet"],desc:"Solid produkt på lett minus og fallende snø. God slitestyrke.",tip:"Legg 2 lag, ull mellom lagene.",price:"1500,-",url:"swix+marathon+flytende+glider"},
+{name:"Star Next Liquid Race Cold",tempMin:-12,tempMax:-6,snow:["nysnø","kunstsno","grovkornet"],desc:"Kald liquid. Godt på natursnø og kald kunstsnø – skarp og aggressiv snø.",tip:"Spesielt godt på kald kunstsnø.",price:"699,-",url:"star+next+liquid+race+cold"}
+],
+ullblokk:[
+{name:"Rode RW20 World Cup Blue",tempMin:-20,tempMax:-8,snow:["nysnø","grovkornet"],desc:"Kaldeste blokken i Rode-serien. Favoritt på tørr, kald og knirkete natursnø.",tip:"Kritt tynt på og poler inn med ull – helst 12 mm ull.",price:"1299,-",url:"rode+rw20+world+cup+blue+glider"},
+{name:"Rode RW50 World Cup Yellow",tempMin:-4,tempMax:2,snow:["grovkornet","nysnø","grov_vat"],desc:"Varmeste Rode-blokk. Sterk rundt -4 og varmere. Fungerer alene og som topping.",tip:"Spesielt sterk rundt -4 grader. Tøft å slå.",price:"1299,-",url:"rode+rw50+world+cup+yellow+glider"},
+{name:"HWK UHX Block Warm",tempMin:0,tempMax:8,snow:["grovkornet","grov_vat"],desc:"Stabil toppkandidat på mildere føre. Trives på omdannet natursnø.",tip:"Legg tynt og poler godt inn med ull.",price:"1500,-",url:"hwk+uhx+block+warm+glider"},
+{name:"Swix Marathon Hvit Ullblokk",tempMin:-6,tempMax:0,snow:["nysnø","grovkornet"],desc:"Klassiker. God på fallende nysnø og generelt stabil på minusgrader.",tip:"Gir svært stabil glid over lengre distanser.",price:"750,-",url:"swix+marathon+hvit+fluorfri+glider"},
+{name:"HWK UHX Block Cold",tempMin:-15,tempMax:-5,snow:["grovkornet","nysnø"],desc:"Kaldeste HWK-blokk. Nærmest alltid i toppen på kalde forhold.",tip:"Svært sterk på omdannet snø og kald nysnø.",price:"1500,-",url:"hwk+uhx+block+cold+glider"}
+]};
+
+/* ==================== HELPERS ==================== */
+function snowTypeScore(a,b){
+  const g={nysnø:["nysnø","fersk snø","finkornet"],grovkornet:["grovkornet","omdannet","gammel"],grov_vat:["grov, våt","grov våt","kompakt våt","vått"],kunstsno:["kunstsnø","blanding"],kompakt_vat:["kompakt"]};
+  const na=a?a.toLowerCase():'',nb=b?b.toLowerCase():'';
+  for(const[cat,kws]of Object.entries(g)){const am=kws.some(k=>na.includes(k))||na===cat,bm=kws.some(k=>nb.includes(k))||nb===cat;if(am&&bm)return 1.0;}
+  return 0.15;
+}
+function scoreSession(s,ut,um,us){const td=Math.abs(s.tempLuft-ut),ts=Math.max(0,1-td/6),md=Math.abs(s.moisture-um),ms=Math.max(0,1-md/40),ss=snowTypeScore(s.snowType,us);return ts*0.55+ss*0.30+ms*0.15;}
+function findBestSessions(ut,um,us){const sc=testData.map(s=>({session:s,score:scoreSession(s,ut,um,us)}));sc.sort((a,b)=>{if(Math.abs(a.score-b.score)<0.08)return b.session.dato.localeCompare(a.session.dato);return b.score-a.score;});return sc;}
+function rankEmoji(r){return r===1?'🥇':r===2?'🥈':r===3?'🥉':'🎿';}
+function formatDate(s){const d=s.replace(/[ab]$/,'');try{const[y,m,day]=d.split('-');const mo=['','jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];return`${parseInt(day)}. ${mo[parseInt(m)]} ${y}`;}catch(e){return d;}}
+function tempBadge(t){if(t>0)return`<span class="badge badge-warm">+${t}°C</span>`;if(t<-5)return`<span class="badge badge-cold">${t}°C</span>`;return`<span class="badge badge-mid">${t}°C</span>`;}
+function bullSearchUrl(name){return`https://bull-ski-kajakk.no/search?q=${encodeURIComponent(name)}`;}
+function parseWeatherSym(sym){if(!sym)return{desc:'',icon:'🌡️'};const map=[['clearsky','Sol','☀️'],['fair','Sol','🌤️'],['partlycloudy','Lett skyet','🌤️'],['cloudy','Overskyet','☁️'],['fog','Tåke','🌫️'],['heavyrain','Kraftig regn','🌧️'],['rain','Regn','🌧️'],['lightrain','Lett regn','🌦️'],['sleet','Sludd','🌨️'],['heavysnow','Kraftig snøfall','❄️'],['lightsnow','Lett snøfall','🌨️'],['snow','Snøfall','❄️'],['snowshowers','Snøbyger','🌨️'],['rainshowers','Regnbyger','🌦️']];const k=sym.replace(/_day|_night|_polartwilight/g,'');for(const[key,desc,icon]of map){if(k.includes(key))return{desc,icon};}return{desc:sym,icon:'🌡️'};}
+
+
+function toggleScoring(){
+  const b=document.getElementById('scoringBody');
+  const a=document.getElementById('scoringArrow');
+  const visible=b.style.display!=='none';
+  b.style.display=visible?'none':'block';
+  a.textContent=visible?'▼':'▲';
+}
+
+/* ==================== LOCATION SEARCH ==================== */
+let locTimeout=null,selectedLat=null,selectedLon=null,selectedLocName='';
+let activeListId='autocompleteList'; // which list is currently active
+
+function onLocInput(val){
+  activeListId='autocompleteList';
+  clearTimeout(locTimeout);
+  document.getElementById('autocompleteList').style.display='none';
+  if(val.length<2)return;
+  locTimeout=setTimeout(()=>fetchNominatim(val,false),400);
+}
+function onLocInputFeste(val){
+  activeListId='autocompleteListFeste';
+  clearTimeout(locTimeout);
+  document.getElementById('autocompleteListFeste').style.display='none';
+  if(val.length<2)return;
+  locTimeout=setTimeout(()=>fetchNominatim(val,false),400);
+}
+
+async function fetchNominatim(q,forceShow){
+  if(!q||q.length<2)return;
+  const listId=activeListId||'autocompleteList';
+  try{
+    const url=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=12&accept-language=no&viewbox=4.5,57.9,31.1,71.2&bounded=0&addressdetails=1`;
+    const r=await fetch(url,{headers:{'Accept-Language':'no'}});
+    const all=await r.json();
+    const data=all.filter(d=>{
+      const ad=d.address||{};
+      return ad.country_code==='no'||d.display_name.toLowerCase().includes('norge')||d.display_name.toLowerCase().includes('norway')||!ad.country_code;
+    }).slice(0,8);
+    const list=document.getElementById(listId);
+    if(!data.length){
+      if(forceShow){list.innerHTML=`<div class="autocomplete-item" style="color:var(--muted);cursor:default">Ingen treff for «${q}» – prøv et annet søkeord</div>`;list.style.display='block';}
+      else{list.style.display='none';}
+      return;
+    }
+    list.innerHTML=data.map(d=>{
+      const ad=d.address||{};
+      const name=ad.leisure||ad.amenity||ad.sports_centre||d.display_name.split(',')[0];
+      const sub=[ad.city||ad.town||ad.municipality||'',ad.county||''].filter(Boolean).join(', ');
+      return`<div class="autocomplete-item" onclick="pickLocation(${d.lat},${d.lon},'${(name+', '+(sub||'')).replace(/'/g,"\\'")}')">\
+        <div>${name}</div>\
+        <div class="sub">${sub||d.display_name.split(',').slice(1,3).join(',')}</div>\
+      </div>`;
+    }).join('');
+    list.style.display='block';
+  }catch(e){console.log('Nominatim error',e);}
+}
+
+function pickLocation(lat,lon,name){
+  selectedLat=lat;selectedLon=lon;
+  selectedLocName=name.split(',')[0];
+  const shortName=name.split(',')[0];
+  document.getElementById('locSearch').value=shortName;
+  const fl=document.getElementById('festeLocSearch');if(fl)fl.value=shortName;
+  document.getElementById('autocompleteList').style.display='none';
+  const fl2=document.getElementById('autocompleteListFeste');if(fl2)fl2.style.display='none';
+  document.getElementById('locationSelect').value='';
+  const lsf=document.getElementById('locationSelectFeste');if(lsf)lsf.value='';
+}
+function selectPreset(val,name){
+  if(!val)return;
+  const[lat,lon]=val.split(',');
+  selectedLat=parseFloat(lat);selectedLon=parseFloat(lon);selectedLocName=name;
+  document.getElementById('locSearch').value=name;
+  const fl=document.getElementById('festeLocSearch');if(fl)fl.value=name;
+  document.getElementById('autocompleteList').style.display='none';
+  const fl2=document.getElementById('autocompleteListFeste');if(fl2)fl2.style.display='none';
+  doFetchWeather();
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.loc-wrap')){
+    document.getElementById('autocompleteList').style.display='none';
+    const fl2=document.getElementById('autocompleteListFeste');if(fl2)fl2.style.display='none';
+  }
+});
+async function doFetchWeather(){
+  let lat=selectedLat,lon=selectedLon,locName=selectedLocName;
+  if(!lat){const sel=document.getElementById('locationSelect');if(sel.value){const[la,lo]=sel.value.split(',');lat=parseFloat(la);lon=parseFloat(lo);locName=sel.options[sel.selectedIndex].text;}}
+  if(!lat){alert('Velg eller søk etter et sted først');return;}
+  const disp=document.getElementById('weatherDisplay');
+  disp.style.display='block';
+  disp.innerHTML='<div style="padding:10px;color:var(--muted)">⏳ Henter vær fra yr.no…</div>';
+  try{
+    const res=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`,{headers:{Accept:'application/json'}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const ts=data.properties.timeseries;
+    const now=ts[0];
+    const inst=now.data.instant.details;
+    const nxt=now.data.next_1_hours||now.data.next_6_hours||{};
+    const sym=nxt.summary?nxt.summary.symbol_code:'cloudy';
+    const precip=nxt.details?nxt.details.precipitation_amount:0;
+    const airT=Math.round(inst.air_temperature*10)/10;
+    const hum=Math.round(inst.relative_humidity);
+    const wind=Math.round(inst.wind_speed);
+    const{desc:wDesc,icon:wIcon}=parseWeatherSym(sym);
+    // Auto-fill
+    document.getElementById('bullTemp').value=airT;
+    const _fte=document.getElementById('festeTemp');if(_fte)_fte.value=airT;
+    document.getElementById('bullMoisture').value=hum;
+    document.getElementById('bullMoistLabel').textContent=hum+'%';
+    const wMap={'Sol':'sol','Lett skyet':'lett_skyet','Overskyet':'overskyet','Tåke':'tåke','Regn':'regn','Kraftig regn':'regn','Snøfall':'snøvær','Lett snøfall':'snøvær','Kraftig snøfall':'snøvær','Sludd':'regn','Regnbyger':'regn','Snøbyger':'snøvær'};
+    const wKey=wMap[wDesc]||'';
+    if(airT>1&&precip>0){document.getElementById('bullSnow').value='grov_vat';}
+    else if(wKey==='snøvær'&&airT<=-3){document.getElementById('bullSnow').value='nysnø';}
+    let html=`<div class="weather-bar">
+      <div class="w-item"><div class="w-icon">${wIcon}</div></div>
+      <div class="w-item"><div class="w-label">Sted</div><div class="w-val">${locName.split(',')[0]}</div></div>
+      <div class="w-item"><div class="w-label">Temp</div><div class="w-val">${airT>0?'+':''}${airT}°C</div></div>
+      <div class="w-item"><div class="w-label">Fuktighet</div><div class="w-val">${hum}%</div></div>
+      <div class="w-item"><div class="w-label">Vind</div><div class="w-val">${wind} m/s</div></div>
+      <div class="w-item"><div class="w-label">Vær</div><div class="w-val">${wDesc}</div></div>
+      ${precip>0?`<div class="w-item"><div class="w-label">Nedbør</div><div class="w-val">${precip} mm</div></div>`:''}
+    </div>`;
+    html+=buildHourlyForecast(ts);
+    html+=`<div style="font-size:.75rem;color:var(--muted);margin-top:4px">✅ Feltene er forhåndsutfylt. Klikk en timeboks for å bruke den temperaturen.</div>`;
+    disp.innerHTML=html;
+    const fb=document.getElementById('festeWeatherBar');
+    if(fb)fb.innerHTML=`<div class="weather-bar"><div class="w-item"><div class="w-icon">${wIcon}</div></div><div class="w-item"><div class="w-label">Sted</div><div class="w-val">${locName.split(',')[0]}</div></div><div class="w-item"><div class="w-label">Temp</div><div class="w-val">${airT>0?'+':''}${airT}°C</div></div><div class="w-item"><div class="w-label">Fuktighet</div><div class="w-val">${hum}%</div></div><div class="w-item"><div class="w-label">Vær</div><div class="w-val">${wDesc}</div></div></div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">✅ Temperatur er fylt inn. Velg snøtype og trykk «Finn festesmøring».</div>`;
+    const fl=document.getElementById('festeLocSearch');if(fl)fl.value=locName.split(',')[0];
+  }catch(e){
+    disp.innerHTML=`<div style="color:#c62828;font-size:.88rem;padding:10px 0">⚠️ Kunne ikke hente vær: ${e.message}. Fyll inn manuelt.</div>`;
+  }
+}
+
+function buildHourlyForecast(ts){
+  const now=new Date();
+  let html='<div class="forecast-wrap">';
+  let currentDay='';let dayCount=0;
+  for(const entry of ts.slice(0,60)){
+    const t=new Date(entry.time);
+    const isToday=t.toDateString()===now.toDateString();
+    const isTomorrow=t.toDateString()===new Date(now.getTime()+86400000).toDateString();
+    const dayLabel=isToday?'I dag':isTomorrow?'I morgen':t.toLocaleDateString('no-NO',{weekday:'long',day:'numeric',month:'short'});
+    if(dayLabel!==currentDay){if(currentDay)html+='</div>';currentDay=dayLabel;dayCount++;if(dayCount>4)break;html+=`<div class="forecast-day-label">${dayLabel}</div><div class="forecast-scroll">`;}
+    const inst=entry.data.instant.details;
+    const nxt=entry.data.next_1_hours||entry.data.next_6_hours||{};
+    const sym=nxt.summary?nxt.summary.symbol_code:'';
+    const prec=nxt.details?nxt.details.precipitation_amount:0;
+    const{icon}=parseWeatherSym(sym);
+    const temp=Math.round(inst.air_temperature*10)/10;
+    const wind=Math.round(inst.wind_speed);
+    const hStr=t.toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'});
+    const tempColor=temp>2?'#c62828':temp<-5?'#1565c0':'#2e7d32';
+    html+=`<div class="hour-block" onclick="selectHour(${temp},${Math.round(inst.relative_humidity)},this)">
+      <div class="h-time">${hStr}</div>
+      <div class="h-icon">${icon||'🌡️'}</div>
+      <div class="h-temp" style="color:${tempColor}">${temp>0?'+':''}${temp}°</div>
+      ${prec>0?`<div class="h-prec">💧 ${prec}mm</div>`:''}
+      <div class="h-wind">💨 ${wind}</div>
+    </div>`;
+  }
+  html+='</div></div>';return html;
+}
+
+function selectHour(temp,hum,el){
+  document.querySelectorAll('.hour-block').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('bullTemp').value=temp;
+  const _fth=document.getElementById('festeTemp');if(_fth)_fth.value=temp;
+  document.getElementById('bullMoisture').value=hum;
+  document.getElementById('bullMoistLabel').textContent=hum+'%';
+}
+
+/* ==================== GLID RECOMMENDATIONS ==================== */
+function findRecommendations(){
+  const tl=parseFloat(document.getElementById('bullTemp').value);
+  const mo=parseInt(document.getElementById('bullMoisture').value);
+  const st=document.getElementById('bullSnow').value;
+  const res=document.getElementById('results');
+  if(isNaN(tl)){res.innerHTML='<div class="no-match"><p>Oppgi lufttemperatur.</p></div>';return;}
+  const scored=findBestSessions(tl,mo,st);
+  const best=scored[0];
+  if(!best||best.score<0.1){res.innerHTML='<div class="no-match"><p>Ingen treff. Juster snøtype eller temperatur.</p></div>';return;}
+  const s=best.session;
+  const pct=Math.round(best.score*100);
+  const seen=new Set();const top3=[];
+  for(const p of s.products){if(!seen.has(p.name)&&top3.length<3){seen.add(p.name);top3.push(p);}}
+  let html=`<div class="result-header">🏆 Anbefalte produkter<div class="match-info">Test ${formatDate(s.dato)} · Treff: ${pct}% · ${tempBadge(s.tempLuft)} · ${s.snowType||'–'}<br><em>"${s.comment}"</em></div></div>`;
+  for(const p of top3){
+    html+=`<div class="product-card">
+      <div style="display:flex;align-items:flex-start;gap:7px"><span class="rank">${rankEmoji(p.rank)}</span><div><div class="product-name">${p.name}</div><div class="product-type">${p.type}</div></div></div>
+      <div class="method-section">
+        <div class="method-box"><div class="method-label">📥 Pålegging</div><div class="method-text">${p.paaleg}</div></div>
+        <div class="method-box"><div class="method-label">🖌️ Avtagning & børsting</div><div class="method-text">${p.avtagning}</div></div>
+      </div>
+      ${p.tip?`<div class="winner-tip">${p.tip}</div>`:''}
+      <a class="product-link" href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.name.split('(')[0].trim())}" target="_blank">🔗 Søk på bull-ski-kajakk.no →</a>
+    </div>`;
+  }
+  const runners=scored.slice(1,3).filter(x=>x.score>0.35);
+  if(runners.length>0){
+    html+=`<div class="runners-box"><strong style="color:var(--text)">Andre relevante tester:</strong><br>`;
+    for(const r of runners){html+=`• ${formatDate(r.session.dato)} – ${r.session.snowType}, ${r.session.tempLuft}°C (${Math.round(r.score*100)}% treff) – Vinner: ${r.session.products[0]?.name}<br>`;}
+    html+='</div>';
+  }
+  res.innerHTML=html;
+}
+
+/* ==================== BULL RECOMMENDATIONS ==================== */
+function scoreBullProduct(p,temp,snow,moist){
+  const inRange=temp>=p.tempMin-1&&temp<=p.tempMax+1;if(!inRange)return 0;
+  const center=(p.tempMin+p.tempMax)/2,range=Math.max(p.tempMax-p.tempMin,2);
+  const tScore=1-Math.abs(temp-center)/(range+2);
+  const sScore=p.snow.includes(snow)?1.0:0.4;
+  return tScore*0.65+sScore*0.35;
+}
+const catLabels={underlag:{label:'📦 Underlagsglider',desc:'Legges i bunnen under toppulver eller flytende.'},pulver_kald:{label:'❄️ Kalde pulvere',desc:'Under -8°C, tørr og kald snø.'},pulver_medium:{label:'🎯 Medium/universalpulvere',desc:'Det store spennet fra -10 til +5°C.'},pulver_varm:{label:'☀️ Varme pulvere',desc:'Plussgrader, vått og grovkornet.'},flytende:{label:'💧 Flytende glidere',desc:'Liquid-produkter, alene eller som topping.'},ullblokk:{label:'🧶 Ullblokker',desc:'Roteres inn med ullkorken.'}};
+
+function findBullRecs(){
+  const temp=parseFloat(document.getElementById('bullTemp').value);
+  const snow=document.getElementById('bullSnow').value;
+  const moist=parseInt(document.getElementById('bullMoisture').value);
+  const out=document.getElementById('bullResults');
+  if(isNaN(temp)){out.innerHTML='<div class="no-match"><p>Oppgi temperatur.</p></div>';return;}
+  let html='';let anyResults=false;
+  for(const[cat,products]of Object.entries(bullData)){
+    const scored=products.map(p=>({...p,score:scoreBullProduct(p,temp,snow,moist)})).filter(p=>p.score>0.15).sort((a,b)=>b.score-a.score).slice(0,3);
+    if(!scored.length)continue;anyResults=true;
+    const{label,desc}=catLabels[cat];
+    html+=`<div class="bull-section"><div class="bull-section-header">${label}</div><p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">${desc}</p>`;
+    for(const p of scored){
+      const pct=Math.round(p.score*100);
+      html+=`<div class="bull-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="bc-name">${p.name}<span class="bc-temp">${p.tempMin}° / ${p.tempMax}°</span></div>
+          <span style="font-size:.75rem;background:${pct>75?'#e8f5e9':pct>50?'#fff8e1':'#fce4ec'};color:${pct>75?'#2e7d32':pct>50?'#f57f17':'#c62828'};padding:2px 7px;border-radius:999px;font-weight:700">${pct}% treff</span>
+        </div>
+        <div class="bc-desc">${p.desc}</div>
+        ${p.tip?`<div class="bc-tip">💡 ${p.tip}</div>`:''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+          <span class="bc-price">${p.price}</span>
+          <a href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.name)}" target="_blank" class="product-link" style="margin-top:0">🔗 Se på bull-ski-kajakk.no →</a>
+        </div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+  if(!anyResults)html='<div class="no-match"><p>Ingen produkter matchet. Prøv å justere temperatur.</p></div>';
+  out.innerHTML=html;
+}
+
+
+/* ==================== FIND ALL RECS (MERGED) ==================== */
+function findAllRecs(){
+  const temp=parseFloat(document.getElementById('bullTemp').value);
+  if(isNaN(temp)){alert('Oppgi lufttemperatur.');return;}
+  findBullRecs();
+  findRecommendations();
+  const area=document.getElementById('allRecsArea');
+  area.style.display='block';
+  setTimeout(()=>area.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+
+/* ==================== GLIDPROSJEKT TABLE ==================== */
+const snowLbl={'nysnø':'Nysnø','grovkornet':'Grovkornet','grov_vat':'Grov, våt','kunstsno':'Kunstsnø','kompakt_vat':'Kompakt, våt','slush':'Slush','':'–'};
+const vaerLbl={'sol':'☀️ Sol','lett_skyet':'🌤️ Lett skyet','overskyet':'☁️ Overskyet','snøvær':'❄️ Snøvær','regn':'🌧️ Regn','tåke':'🌫️ Tåke','':'–'};
+let gpSortCol=null,gpSortDir=1;
+function sortGlid(col){
+  if(gpSortCol===col){gpSortDir*=-1;}else{gpSortCol=col;gpSortDir=1;}
+  document.querySelectorAll('#gpHead th').forEach(th=>{
+    th.classList.remove('sort-asc','sort-desc');
+    if(th.dataset.col===col)th.classList.add(gpSortDir===1?'sort-asc':'sort-desc');
+  });
+  filterGlidTable();
+}
+function filterGlidTable(){
+  const q=(document.getElementById('gpSearch').value||'').toLowerCase();
+  const snow=document.getElementById('gpSnow').value;
+  const year=document.getElementById('gpYear').value;
+  const winOnly=document.getElementById('gpWinnersOnly').checked;
+  const rows=[];
+  for(const s of testData){
+    for(const p of s.products){
+      if(winOnly&&p.rank!==1)continue;
+      if(snow&&s.snowType!==snow)continue;
+      if(year&&!s.dato.startsWith(year))continue;
+      if(q&&!(p.name.toLowerCase().includes(q)||s.comment.toLowerCase().includes(q)||(p.type||'').toLowerCase().includes(q)||(p.tip||'').toLowerCase().includes(q)))continue;
+      rows.push({s,p});
+    }
+  }
+  if(gpSortCol){
+    const dir=gpSortDir;
+    rows.sort((a,b)=>{
+      let av,bv;
+      if(gpSortCol==='dato'){av=a.s.dato;bv=b.s.dato;}
+      else if(gpSortCol==='temp'){av=a.s.tempLuft;bv=b.s.tempLuft;}
+      else if(gpSortCol==='moisture'){av=a.s.moisture;bv=b.s.moisture;}
+      else if(gpSortCol==='snow'){av=a.s.snowType||'';bv=b.s.snowType||'';}
+      else if(gpSortCol==='vaer'){av=a.s.vaer||'';bv=b.s.vaer||'';}
+      else if(gpSortCol==='rank'){av=a.p.rank;bv=b.p.rank;}
+      else if(gpSortCol==='name'){av=a.p.name||'';bv=b.p.name||'';}
+      else if(gpSortCol==='type'){av=a.p.type||'';bv=b.p.type||'';}
+      else{av='';bv='';}
+      if(typeof av==='number')return(av-bv)*dir;
+      return av.localeCompare(bv,'no')*dir;
+    });
+  }
+  // Re-compute isFirst after sort
+  let prevDato='';
+  const annotated=rows.map(r=>{const isFirst=r.s.dato!==prevDato;prevDato=r.s.dato;return{...r,isFirst};});
+  const body=document.getElementById('gpBody');
+  const cnt=document.getElementById('gpCount');
+  if(!body)return;
+  if(!annotated.length){
+    body.innerHTML='<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px">Ingen treff</td></tr>';
+    if(cnt)cnt.textContent='0 rader';return;
+  }
+  const sessions=new Set(annotated.map(r=>r.s.dato)).size;
+  if(cnt)cnt.textContent=annotated.length+' rader · '+sessions+' testdager vist';
+  body.innerHTML=annotated.map(({s,p,isFirst})=>{
+    const tc=s.tempLuft>2?'#c62828':s.tempLuft<-5?'#1565c0':'#2e7d32';
+    const rb=p.rank===1?'r1':p.rank===2?'r2':'r3';
+    const cls=isFirst?'session-first':'';
+    return`<tr class="${cls}">
+      <td style="white-space:nowrap;font-weight:600">${formatDate(s.dato)}</td>
+      <td style="white-space:nowrap;color:${tc};font-weight:700">${s.tempLuft>0?'+':''}${s.tempLuft}°C</td>
+      <td>${s.moisture}%</td>
+      <td style="white-space:nowrap">${snowLbl[s.snowType]||s.snowType||'–'}</td>
+      <td style="white-space:nowrap">${vaerLbl[s.vaer]||s.vaer||'–'}</td>
+      <td style="font-size:.72rem;color:var(--muted);max-width:180px">${isFirst?s.comment:''}</td>
+      <td style="text-align:center"><span class="rank-b ${rb}">${p.rank}</span></td>
+      <td style="font-weight:${p.rank===1?700:400};max-width:180px">${p.name}</td>
+      <td style="white-space:nowrap">${p.type}</td>
+      <td style="font-size:.72rem;max-width:140px">${p.paaleg}</td>
+      <td style="font-size:.72rem;max-width:160px">${p.avtagning}</td>
+      <td style="font-size:.72rem;color:var(--muted);max-width:150px">${p.tip||''}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ==================== FESTESMØRING ==================== */
+const festeRules=[
+  {label:"Plussgrader – regn/sludd",cond:t=>t>0,vaer:["regn"],snow:["nysnø","gammel","is",""],header:"Klister – varm og våt snø",color:"#c62828",products:[{name:"KB20C – Klisterbasis",desc:"Tynt underlagslag. La tørke 10 min."},{name:"KX35 – Mellomklister",desc:"Tips inn med smørejern, ett tynt lag."},{name:"VM-klister / rødt klister",desc:"Dagens klister på toppen."}],steps:["Legg ett tynt lag KB20C klisterbasis. La tørke 10 min.","Legg ett tynt lag KX35 og varm inn med smørejern.","Legg VM-klister eller rødt klister på toppen.","La skiene ligge horisontalt 5–10 min."],tip:"Tynt er nøkkelen – for mye klister gir klabb!",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/",note:"«Våt snø og varmegrader i lufta er det klister»"}]},
+  {label:"Plussgrader – oppholdsvær/snøfall",cond:t=>t>0,vaer:["oppholdsvær","snøfall",""],snow:["nysnø","gammel","is",""],header:"Klister – mild og fuktig snø",color:"#e65100",products:[{name:"KB20C – Klisterbasis",desc:"Tynt lag, tørke 10 min."},{name:"KX35 – Mellomklister",desc:"Varmes inn, ett tynt lag."},{name:"KX65 / Nero 33 eller 44",desc:"Topping ved behov."}],steps:["Legg tynt KB20C. Tørk 10 min.","Legg ett tynt lag KX35, varm inn.","Test feste. Legg KX65/Nero om nødvendig.","La ligge horisontalt."],tip:"Gammel, hard snø: KB20+KX35 som basis, bygg med KX35/Nero 33/44.",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/"}]},
+  {label:"Rundt 0°C – det snør",cond:t=>t>=-1&&t<=1,vaer:["snøfall"],snow:["nysnø","gammel","is",""],header:"Myk tørrvoks – nullgrader med snøfall",color:"#6a1b9a",products:[{name:"VG30 – Grunnvoks",desc:"Smeltes inn som basis."},{name:"V40 – Rød",desc:"Bygg opp til det sitter."},{name:"V45 – Universal",desc:"Om V40 ikke holder."},{name:"V55 – Lilla",desc:"Siste alternativ."}],steps:["Smelt inn VG30 grunnvoks med jern. Avkjøl.","Legg V40 med kork. Test feste og glid.","Bygg på med V45 om nødvendig, ett tynt lag.","Legg V55 om fortsatt for glatt."],tip:"Nullføre er vanskeligst! Test etter hvert lag.",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/"}]},
+  {label:"Rundt 0°C – oppholdsvær",cond:t=>t>=-1&&t<=1,vaer:["oppholdsvær",""],snow:["nysnø","gammel","is",""],header:"Myk tørrvoks – nullgrader",color:"#6a1b9a",products:[{name:"VG30 – Grunnvoks",desc:"Smeltes inn."},{name:"V40 – Rød",desc:"Første lag tørrvoks."},{name:"V45 / V55",desc:"Bygg ved behov."}],steps:["Smelt inn VG30 grunnvoks.","Legg V40, test.","Bygg V45/V55 etter behov.","Isete/gammel snø: vurder KB20+KX35 under."],tip:"Oppholdsvær ved null kan bikke til sludd – ha klister tilgjengelig!",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/"}]},
+  {label:"Minusgrader 0 til -6 – nysnø",cond:t=>t<-1&&t>=-6,vaer:null,snow:["nysnø",""],header:"Hard tørrvoks – nysnø, moderat kulde",color:"#1565c0",products:[{name:"VG30 – Grunnvoks",desc:"Smeltes inn som basis."},{name:"V40 – Rød",desc:"Primærvoks."},{name:"V45 – Universal",desc:"Ved behov."}],steps:["Smelt inn VG30 grunnvoks.","Legg V40 med kork, test.","Legg V45 om nødvendig.","Ny snø fester bra – unngå for myk voks."],tip:"Nysnø i dette intervallet fester bra. Ikke gå for myk.",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/"}]},
+  {label:"Minusgrader 0 til -6 – gammel/is",cond:t=>t<-1&&t>=-6,vaer:null,snow:["gammel","is"],header:"Tørrvoks / klisterbasis – gammel snø",color:"#1565c0",products:[{name:"KB20 + KX35 (om isete)",desc:"Klisterbasis under ved is."},{name:"VG30 – Grunnvoks",desc:"Grunnlag."},{name:"V40 – Rød",desc:"Tørrvoks."}],steps:["Isete spor: legg KB20 klisterbasis + KX35.","Smelt inn VG30 grunnvoks.","Legg V40, bygg V45/V55 etter behov."],tip:"Klisterbasis hjelper mye ved isete spor.",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/"}]},
+  {label:"Kaldere enn -6°C",cond:t=>t<-6,vaer:null,snow:null,header:"Hard tørrvoks – kaldt",color:"#0d3f77",products:[{name:"VG30 – Grunnvoks",desc:"Smeltes inn."},{name:"V40 – Rød",desc:"Primærvoks."},{name:"V45 – Universal",desc:"Ved behov."}],steps:["Smelt inn VG30 grunnvoks.","Legg V40 med kork.","Legg V45 om nødvendig."],tip:"Under -6° er snøkrystallene skarpe – du trenger gjerne litt mykere voks enn du tror.",sources:[{name:"Langrenn.com / Roy Pedersen, Skilandslaget",url:"https://www.langrenn.com/external/festesmoring-etter-snotype-og-temperatur/"}]}
+];
+
+function getFestesmoring(){
+  const t=parseFloat(document.getElementById('festeTemp').value);
+  const snow=document.getElementById('festeSnow').value;
+  const vaer=document.getElementById('festeVaer').value;
+  const out=document.getElementById('festeResults');
+  if(isNaN(t)){out.innerHTML='<div class="no-match"><p>Oppgi temperatur.</p></div>';return;}
+  let match=null;
+  for(const r of festeRules){
+    if(!r.cond(t))continue;
+    const snowOk=!r.snow||r.snow.includes(snow);
+    const vaerOk=!r.vaer||r.vaer.includes(vaer);
+    if(snowOk&&vaerOk){match=r;break;}
+    if(snowOk&&!match)match=r;
+  }
+  if(!match){out.innerHTML='<div class="no-match"><p>Ingen anbefaling for disse forholdene.</p></div>';return;}
+  let html=`<div class="feste-rec"><div class="feste-rec-header" style="background:linear-gradient(135deg,${match.color} 0%,#000 200%)">
+    🎿 ${match.header}<div style="font-size:.8rem;opacity:.8;font-weight:400;margin-top:2px">${match.label}</div>
+  </div><div class="feste-rec-body"><div>`;
+  for(let i=0;i<match.products.length;i++){const p=match.products[i];html+=`<div class="product-layer"><div class="layer-num">${i+1}</div><div><div class="layer-name">${p.name}</div><div class="layer-desc">${p.desc}</div></div></div>`;}
+  html+=`</div><div class="method-steps"><h4>📋 Fremgangsmåte steg for steg</h4>`;
+  for(let i=0;i<match.steps.length;i++){html+=`<div class="step"><div class="step-num">${i+1}</div><div>${match.steps[i]}</div></div>`;}
+  html+=`</div>`;
+  if(match.tip)html+=`<div class="tip-box">⚠️ ${match.tip}</div>`;
+  if(match.sources&&match.sources.length){html+=`<div class="source-box"><strong>Kilder:</strong><br>`;for(const s of match.sources){html+=`• <a href="${s.url}" target="_blank">${s.name}</a>${s.note?` – <em>"${s.note}"</em>`:''}<br>`;}html+='</div>';}
+  html+=`</div></div>`;
+  out.innerHTML=html;
+}
+
+/* ==================== PRODUCTS TAB ==================== */
+const brandsInfo={'Swix':{color:'#1a2b8c',site:'https://swixsport.com'},'Skigo':{color:'#c8102e',site:'https://skigo.com'},'SkiGo':{color:'#c8102e',site:'https://skigo.com'},'HWK':{color:'#e07b00',site:'https://hwk-skiwax.de'},'Toko':{color:'#005baa',site:'https://toko.ch'},'Rex':{color:'#005a28',site:'https://rex-wax.com'},'Star':{color:'#b30000',site:'https://starwax.it'},'Rode':{color:'#007a3d',site:'https://rode.it'},'Vauhti':{color:'#003f7f',site:'https://vauhti.fi'},'Vola':{color:'#333',site:'https://vola.fr'},'Star':{color:'#b30000',site:'https://starwax.it'}};
+const festeProds=[
+  {id:'vg30',brand:'Swix',name:'VG30 Grunnvoks',cat:'Grunnvoks',tempMin:-30,tempMax:0,snow:'Alle snøtyper',desc:'Grunnvoks som alltid smeltes inn som underlag. Basis for all tørrvokssmøring.',tip:'Smelt inn med jern (120°C), avkjøl 10 min. Brukes under alle harde vokser.',use:'Grunnlag for all festesmøring',method:'Smelt inn med jern 120°C, avkjøl godt.',price:'~79,-',url:'swix+vg30+grunnvoks'},
+  {id:'v40',brand:'Swix',name:'V40 Rød festevoks',cat:'Tørrvoks',tempMin:-1,tempMax:2,snow:'Nysnø, grovkornet',desc:'Rød tørrvoks for nullgrader og litt pluss. Brukes som første voks etter grunnvoks.',tip:'Legg tynt og kork godt. Bygg V45 over om nødvendig.',use:'Rundt 0°C, ferskere snø',method:'Kork tynt på, gni inn med kork. Test feste.',price:'~79,-',url:'swix+v40+rod+festevoks'},
+  {id:'v45',brand:'Swix',name:'V45 Universal festevoks',cat:'Tørrvoks',tempMin:-3,tempMax:-1,snow:'Nysnø, grovkornet',desc:'Universalvoks for variable null-grader. Myk nok for de fleste situasjoner rundt -2°C.',tip:'Bygg over V40 om V40 ikke holder.',use:'-1 til -3°C',method:'Kork tynt på, gni inn. Bygg lagvis.',price:'~79,-',url:'swix+v45+universal+festevoks'},
+  {id:'v55',brand:'Swix',name:'V55 Lilla festevoks',cat:'Tørrvoks',tempMin:-6,tempMax:-2,snow:'Nysnø',desc:'Lilla tørrvoks for kaldere minusgrader og løs finkornet snø.',tip:'Hard voks – kork grundig. Passer bra ved snøfall.',use:'-2 til -6°C, nysnø',method:'Kork godt, poler til glatt.',price:'~79,-',url:'swix+v55+lilla+festevoks'},
+  {id:'v60',brand:'Swix',name:'V60 Gul festevoks',cat:'Tørrvoks',tempMin:-8,tempMax:-4,snow:'Kald tørr nysnø',desc:'Hardere kald voks for tørt og kaldt vintervær.',tip:'Kald og hard – kork grundig og lenge.',use:'-4 til -8°C',method:'Kork grundig. Polerpass til slutt.',price:'~79,-',url:'swix+v60+gul+festevoks'},
+  {id:'kb20c',brand:'Swix',name:'KB20C Klisterbasis',cat:'Klisterbasis',tempMin:-15,tempMax:5,snow:'Is, kunstsnø, gammel snø',desc:'Klisterbasis i bunn under klister. Gir bedre feste og holdbarhet.',tip:'Legg ett tynt lag, la tørke 10 min.',use:'Under all klistersmøring',method:'Legg tynt lag, la tørke 10 min. Legg klister oppå.',price:'~119,-',url:'swix+kb20c+klisterbasis'},
+  {id:'kx35',brand:'Swix',name:'KX35 Mellomklister',cat:'Klister',tempMin:-4,tempMax:2,snow:'Gammel snø, is, omdannet',desc:'Klister for variable null-grader og minusgrader. Bygges over klisterbasis.',tip:'Varm inn forsiktig med tørrvarme. Tynt lag.',use:'Rundt 0°C, isete og gammel snø',method:'Legg over KB20C. Varm inn med tørrvarme. La ligge horisontalt.',price:'~159,-',url:'swix+kx35+klister'},
+  {id:'vmklister',brand:'Swix',name:'VM Universalklister',cat:'Klister',tempMin:-3,tempMax:5,snow:'Gammel omdannet snø',desc:'Universalklister for de fleste klister-situasjoner. Omdannet snø er typisk bruksområde.',tip:'Omdannet grovkornet snø: universalklister med sølv (Roy Pedersen).',use:'Omdannet snø, variable forhold',method:'Legg over KB20C. Tynn streng, fordel med finger.',price:'~159,-',url:'swix+vm+universalklister'},
+  {id:'kx65',brand:'Swix',name:'KX65 Varmklister',cat:'Klister',tempMin:0,tempMax:10,snow:'Våt snø, slush',desc:'Varm klister for plussgrader og veldig våt snø.',tip:'Klisteret skal nesten renne. Tynt lag holder lenge.',use:'Plussgrader, regn, slush',method:'Legg tynt over KB20C. La ligge horisontalt til det stivner.',price:'~159,-',url:'swix+kx65+varmklister'},
+];
+
+const catLabelsGlid=[{key:'underlag',label:'Underlagsglider',icon:'📦'},{key:'pulver_kald',label:'Kalde pulvere (under –8°C)',icon:'❄️'},{key:'pulver_medium',label:'Medium pulvere',icon:'🎯'},{key:'pulver_varm',label:'Varme pulvere',icon:'☀️'},{key:'flytende',label:'Flytende glidere',icon:'💧'},{key:'ullblokk',label:'Ullblokker',icon:'🧶'}];
+
+let currentFilter='all';
+function filterProds(f){
+  currentFilter=f;
+  ['all','glid','feste'].forEach(k=>{const b=document.getElementById('pf-'+k);if(b){b.style.background=k===f?'var(--blue)':'var(--bg)';b.style.color=k===f?'#fff':'var(--text)';}});
+  renderProdList();
+}
+
+function renderProdList(){
+  const out=document.getElementById('prodList');if(!out)return;
+  let html='';
+  if(currentFilter!=='feste'){
+    html+=`<div style="background:var(--blue);color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-top:0">Glideprodukter</div>`;
+    for(const{key,label,icon}of catLabelsGlid){
+      const prods=bullData[key]||[];if(!prods.length)continue;
+      html+=`<div style="background:var(--bg);padding:6px 16px 3px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${icon} ${label}</div>`;
+      const sorted=[...prods].sort((a,b)=>a.name.localeCompare(b.name,'no'));
+      for(const p of sorted){
+        const brand=p.name.split(' ')[0];const bi=brandsInfo[brand]||brandsInfo['SkiGo']||{color:'#1a5fa8'};
+        html+=`<div class="prod-row" onclick="showProdModal('glid','${key}','${p.name.replace(/'/g,"\\'")}')"><div style="display:flex;align-items:center;gap:10px"><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;white-space:nowrap">${brand}</span><div><div style="font-size:.88rem;font-weight:600">${p.name}</div><div style="font-size:.74rem;color:var(--muted)">${p.tempMin}° / ${p.tempMax}°C</div></div></div><span style="font-size:.72rem;color:var(--muted)">›</span></div>`;
+      }
+    }
+  }
+  if(currentFilter!=='glid'){
+    html+=`<div style="background:#2e7d32;color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase">Festeprodukter</div>`;
+    const festeCats=['Grunnvoks','Tørrvoks','Klisterbasis','Klister'];
+    for(const cat of festeCats){
+      const prods=festeProds.filter(p=>p.cat===cat);if(!prods.length)continue;
+      html+=`<div style="background:var(--bg);padding:6px 16px 3px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${cat}</div>`;
+      for(const p of prods){
+        const bi=brandsInfo[p.brand]||{color:'#1a5fa8'};
+        html+=`<div class="prod-row" onclick="showProdModal('feste',null,'${p.name.replace(/'/g,"\\'")}')"><div style="display:flex;align-items:center;gap:10px"><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;white-space:nowrap">${p.brand}</span><div><div style="font-size:.88rem;font-weight:600">${p.name}</div><div style="font-size:.74rem;color:var(--muted)">${p.tempMin}° / ${p.tempMax}°C · ${p.snow}</div></div></div><span style="font-size:.72rem;color:var(--muted)">›</span></div>`;
+      }
+    }
+  }
+  out.innerHTML=html;
+}
+
+function findGlidProd(catKey,name){if(catKey&&bullData[catKey])return bullData[catKey].find(p=>p.name===name)||null;for(const cat of Object.values(bullData)){const p=cat.find(x=>x.name===name);if(p)return p;}return null;}
+
+function showProdModal(type,catKey,name){
+  const modal=document.getElementById('prodModal');
+  const header=document.getElementById('modalHeader');
+  const body=document.getElementById('modalBody');
+  let p=type==='glid'?findGlidProd(catKey,name):festeProds.find(x=>x.name===name);
+  if(!p){modal.style.display='block';header.innerHTML=`<div style="font-weight:700">${name}</div>`;body.innerHTML='<p style="color:var(--muted)">Ingen detaljer.</p>';return;}
+  const brand=type==='glid'?p.name.split(' ')[0]:p.brand;
+  const bi=brandsInfo[brand]||brandsInfo['SkiGo']||{color:'#1a5fa8',site:'#'};
+  const tempColor=p.tempMax>2?'#c62828':p.tempMin<-8?'#1565c0':'#6a1b9a';
+  header.innerHTML=`<div><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 9px;font-size:.75rem;font-weight:700">${brand}</span><div style="font-size:1.05rem;font-weight:700;margin-top:5px">${p.name}</div><span style="background:${tempColor}22;color:${tempColor};border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;display:inline-block;margin-top:3px">${p.tempMin}° / ${p.tempMax}°C</span>${type==='glid'&&p.snow?`<span style="background:#f0f0f0;color:var(--muted);border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:600;display:inline-block;margin-top:3px;margin-left:4px">${Array.isArray(p.snow)?p.snow.join(', '):p.snow}</span>`:''}</div>`;
+  let bhtml='';
+  if(p.desc)bhtml+=`<div style="background:var(--bg);border-radius:10px;padding:11px 14px;margin-bottom:10px;font-size:.88rem;line-height:1.55">${p.desc}</div>`;
+  if(p.tip)bhtml+=`<div style="background:#fffbe6;border:1px solid #ffe082;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:.84rem;color:#5a4000"><strong>💡 Tips:</strong> ${p.tip}</div>`;
+  if(p.use||p.method||(type==='glid'&&p.paaleg)){
+    bhtml+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">`;
+    if(p.use)bhtml+=`<div style="background:#e8f5e9;border-radius:8px;padding:9px 11px"><div style="font-size:.7rem;font-weight:700;color:#2e7d32;text-transform:uppercase;margin-bottom:3px">Bruksområde</div><div style="font-size:.82rem">${p.use}</div></div>`;
+    const meth=p.method||(type==='glid'?p.paaleg:'');
+    if(meth)bhtml+=`<div style="background:#e3f2fd;border-radius:8px;padding:9px 11px"><div style="font-size:.7rem;font-weight:700;color:#1565c0;text-transform:uppercase;margin-bottom:3px">Pålegging</div><div style="font-size:.82rem">${meth}</div></div>`;
+    bhtml+=`</div>`;
+  }
+  if(type==='glid'&&p.avtagning)bhtml+=`<div style="background:#f3e5f5;border-radius:8px;padding:9px 11px;margin-bottom:10px"><div style="font-size:.7rem;font-weight:700;color:#6a1b9a;text-transform:uppercase;margin-bottom:3px">Børsting / avtagning</div><div style="font-size:.82rem">${p.avtagning}</div></div>`;
+  if(p.price)bhtml+=`<div style="font-size:.85rem;color:#2e7d32;font-weight:700;margin-bottom:12px">Pris: ${p.price}</div>`;
+  bhtml+=`<div style="display:flex;flex-direction:column;gap:8px"><a href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.url||p.name)}" target="_blank" style="display:block;background:linear-gradient(135deg,var(--blue),#0d3f77);color:#fff;text-align:center;padding:12px;border-radius:10px;font-weight:700;text-decoration:none;font-size:.92rem">🛒 Søk på bull-ski-kajakk.no →</a>${bi.site&&bi.site!=='#'?`<a href="${bi.site}" target="_blank" style="display:block;background:var(--bg);border:1.5px solid var(--border);color:var(--blue);text-align:center;padding:10px;border-radius:10px;font-weight:600;text-decoration:none;font-size:.88rem">🌐 ${brand} hjemmeside →</a>`:''}</div>`;
+  body.innerHTML=bhtml;
+  modal.style.display='block';
+  document.body.style.overflow='hidden';
+}
+function closeProdModal(){document.getElementById('prodModal').style.display='none';document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProdModal();});
+window.addEventListener('load',()=>{filterGlidTable();});
+
+/* Styles for product rows */
+const prodStyle=document.createElement('style');
+prodStyle.textContent='.prod-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:#fff;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}.prod-row:hover{background:var(--blue-light);}';
+document.head.appendChild(prodStyle);
+
+/* ==================== TAB NAV ==================== */
+const diverseTabs=new Set(['glidprosjekt','smoretips','metnet','produkter','egneGlid','egneFeste','generelleRad']);
+function showTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(diverseTabs.has(id)){
+    document.getElementById('diverseBtn').classList.add('active');
+    document.getElementById('diverseDrop').classList.remove('open');
+  } else {
+    btn.classList.add('active');
+  }
+  if(id==='produkter')renderProdList();
+  if(id==='glidprosjekt')filterGlidTable();
+  if(id==='egneGlid')renderEgneGlid();
+  if(id==='egneFeste')renderEgneFeste();
+}
+function toggleDiverse(e){
+  e.stopPropagation();
+  const drop=document.getElementById('diverseDrop');
+  const menu=drop.querySelector('.nav-drop-menu');
+  const btn=document.getElementById('diverseBtn');
+  const r=btn.getBoundingClientRect();
+  menu.style.top=r.bottom+'px';
+  menu.style.left=r.left+'px';
+  drop.classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  const d=document.getElementById('diverseDrop');
+  if(d&&!d.contains(e.target))d.classList.remove('open');
+});
+
+/* ==================== INFO MODAL ==================== */
+function toggleInfo(){
+  const m=document.getElementById('infoModal');
+  m.style.display=m.style.display==='none'?'flex':'none';
+  if(m.style.display==='flex')document.body.style.overflow='hidden';
+  else document.body.style.overflow='';
+}
+function closeInfo(){
+  document.getElementById('infoModal').style.display='none';
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInfo();});
+
+
+/* ==================== EGNE TESTER ==================== */
+(function(){
+  const utStyle=document.createElement('style');
+  utStyle.textContent=`
+    .utest-form{background:var(--bg);border-radius:12px;padding:16px 14px;margin-bottom:0}
+    .utest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+    .utest-grid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
+    .utest-grid label input,.utest-grid label select{padding:7px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;background:#fff;color:var(--text);width:100%;box-sizing:border-box}
+    .utest-grid label input:focus,.utest-grid label select:focus{outline:none;border-color:var(--blue)}
+    .utest-grid .span2{grid-column:span 2}
+    .utest-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+    .btn-ut-add{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.88rem;font-weight:700;cursor:pointer}
+    .btn-ut-add:hover{background:#0d3f77}
+    .btn-ut-sec{background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:9px;padding:8px 14px;font-size:.82rem;font-weight:600;cursor:pointer}
+    .btn-ut-sec:hover{border-color:var(--blue);color:var(--blue)}
+    .ut-table-wrap{overflow-x:auto;margin-top:4px}
+    .ut-table{width:100%;border-collapse:collapse;font-size:.82rem}
+    .ut-table th{background:var(--blue);color:#fff;padding:7px 10px;text-align:left;white-space:nowrap;font-size:.76rem;font-weight:700}
+    .ut-table td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top;white-space:nowrap}
+    .ut-table tr:hover td{background:var(--blue-light)}
+    .ut-table td.wrap{white-space:normal;min-width:120px;max-width:200px}
+    .ut-del{background:none;border:none;color:#c0392b;cursor:pointer;font-size:1rem;padding:0 4px;line-height:1}
+    .ut-count{color:var(--muted);font-size:.82rem}
+    .ut-search{padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:.84rem;max-width:210px;width:100%}
+    .ut-search:focus{outline:none;border-color:var(--blue)}
+    .ut-empty{text-align:center;color:var(--muted);padding:24px;font-size:.9rem}
+  `;
+  document.head.appendChild(utStyle);
+})();
+
+function _getUT(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
+function _saveUT(k,a){localStorage.setItem(k,JSON.stringify(a));}
+function _uid(){return Date.now()+'_'+Math.random().toString(36).slice(2,6);}
+
+/* ---------- EGNE GLIDTESTER ---------- */
+function saveEgneGlid(){
+  const g=id=>document.getElementById(id);
+  if(!g('egProdukt')?.value.trim()){alert('Fyll inn produkt.');return;}
+  const e={
+    id:_uid(),
+    dato:g('egDato')?.value||'',
+    sted:g('egSted')?.value.trim()||'',
+    temp:g('egTemp')?.value||'',
+    fukt:g('egFukt')?.value||'',
+    snow:g('egSnow')?.value||'',
+    vaer:g('egVaer')?.value||'',
+    score:g('egPlass')?.value||'',
+    base:g('egBase')?.value.trim()||'',
+    produkt:g('egProdukt')?.value.trim()||'',
+    type:g('egType')?.value||'',
+    paaleg:g('egPaaleg')?.value.trim()||'',
+    avtag:g('egAvtag')?.value.trim()||'',
+    komm:g('egKomm')?.value.trim()||''
+  };
+  const arr=_getUT('userGlidtester');
+  arr.push(e);
+  _saveUT('userGlidtester',arr);
+  ['egDato','egSted','egTemp','egFukt','egSnow','egVaer','egPlass','egBase','egProdukt','egType','egPaaleg','egAvtag','egKomm'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+  renderEgneGlid();
+}
+
+function deleteEgneGlid(id){
+  if(!confirm('Slette denne testen?'))return;
+  _saveUT('userGlidtester',_getUT('userGlidtester').filter(e=>e.id!==id));
+  renderEgneGlid();
+}
+
+function renderEgneGlid(){
+  const arr=_getUT('userGlidtester');
+  const q=(document.getElementById('egGlidSearch')?.value||'').toLowerCase();
+  const rows=arr.filter(e=>!q||(e.produkt||'').toLowerCase().includes(q)||(e.sted||'').toLowerCase().includes(q)||(e.snow||'').toLowerCase().includes(q)||(e.komm||'').toLowerCase().includes(q));
+  rows.sort((a,b)=>(b.dato||'').localeCompare(a.dato||''));
+  const body=document.getElementById('egGlidBody');
+  if(!body)return;
+  const cnt=document.getElementById('egGlidCount');
+  if(cnt)cnt.textContent=arr.length+' tester lagret'+(q?' ('+rows.length+' vist)':'');
+  if(!rows.length){body.innerHTML='<tr><td colspan="15" class="ut-empty">Ingen glidtester ennå – legg til den første ovenfor!</td></tr>';return;}
+  body.innerHTML=rows.map(e=>`<tr>
+    <td>${e.dato||'–'}</td><td>${e.sted||'–'}</td>
+    <td>${e.temp!==''?e.temp+'°':'–'}</td><td>${e.fukt!==''?e.fukt+'%':'–'}</td>
+    <td>${e.snow||'–'}</td><td>${e.vaer||'–'}</td>
+    <td style="white-space:nowrap">${e.score||e.plass||'–'}</td>
+    <td>${e.base||'–'}</td>
+    <td style="font-weight:600">${e.produkt||'–'}</td><td>${e.type||'–'}</td>
+    <td class="wrap">${e.paaleg||'–'}</td><td class="wrap">${e.avtag||'–'}</td>
+    <td class="wrap">${e.komm||'–'}</td>
+    <td><button class="ut-del" onclick="deleteEgneGlid('${e.id}')" title="Slett">🗑️</button></td>
+  </tr>`).join('');
+}
+
+/* ---------- EGNE FESTETESTER ---------- */
+function saveEgneFeste(){
+  const g=id=>document.getElementById(id);
+  if(!g('efProdukt')?.value.trim()){alert('Fyll inn produkt/smøring.');return;}
+  const e={
+    id:_uid(),
+    dato:g('efDato')?.value||'',
+    sted:g('efSted')?.value.trim()||'',
+    tempLuft:g('efTempLuft')?.value||'',
+    tempSno:g('efTempSno')?.value||'',
+    fukt:g('efFukt')?.value||'',
+    snow:g('efSnow')?.value||'',
+    vaer:g('efVaer')?.value||'',
+    produkt:g('efProdukt')?.value.trim()||'',
+    soner:g('efSoner')?.value.trim()||'',
+    feste:g('efFeste')?.value||'',
+    glid:g('efGlid')?.value||'',
+    holdbarhet:g('efHold')?.value||'',
+    komm:g('efKomm')?.value.trim()||''
+  };
+  const arr=_getUT('userFestetester');
+  arr.push(e);
+  _saveUT('userFestetester',arr);
+  ['efDato','efSted','efTempLuft','efTempSno','efFukt','efSnow','efVaer','efProdukt','efSoner','efFeste','efGlid','efHold','efKomm'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+  renderEgneFeste();
+}
+
+function deleteEgneFeste(id){
+  if(!confirm('Slette denne testen?'))return;
+  _saveUT('userFestetester',_getUT('userFestetester').filter(e=>e.id!==id));
+  renderEgneFeste();
+}
+
+function renderEgneFeste(){
+  const arr=_getUT('userFestetester');
+  const q=(document.getElementById('efSearch')?.value||'').toLowerCase();
+  const rows=arr.filter(e=>!q||(e.produkt||'').toLowerCase().includes(q)||(e.sted||'').toLowerCase().includes(q)||(e.snow||'').toLowerCase().includes(q)||(e.komm||'').toLowerCase().includes(q));
+  rows.sort((a,b)=>(b.dato||'').localeCompare(a.dato||''));
+  const body=document.getElementById('efBody');
+  if(!body)return;
+  const cnt=document.getElementById('efCount');
+  if(cnt)cnt.textContent=arr.length+' tester lagret'+(q?' ('+rows.length+' vist)':'');
+  if(!rows.length){body.innerHTML='<tr><td colspan="15" class="ut-empty">Ingen festetester ennå – legg til den første ovenfor!</td></tr>';return;}
+  body.innerHTML=rows.map(e=>`<tr>
+    <td>${e.dato||'–'}</td><td>${e.sted||'–'}</td>
+    <td>${e.tempLuft!==''?e.tempLuft+'°':'–'}</td><td>${e.tempSno!==''?e.tempSno+'°':'–'}</td>
+    <td>${e.fukt!==''?e.fukt+'%':'–'}</td>
+    <td>${e.snow||'–'}</td><td>${e.vaer||'–'}</td>
+    <td style="font-weight:600" class="wrap">${e.produkt||'–'}</td>
+    <td>${e.soner||'–'}</td>
+    <td>${e.feste||'–'}</td><td>${e.glid||'–'}</td><td>${e.holdbarhet||'–'}</td>
+    <td class="wrap">${e.komm||'–'}</td>
+    <td><button class="ut-del" onclick="deleteEgneFeste('${e.id}')" title="Slett">🗑️</button></td>
+  </tr>`).join('');
+}
+
+/* ---------- EKSPORT / IMPORT ---------- */
+function exportTests(type){
+  const key=type==='glid'?'userGlidtester':'userFestetester';
+  const arr=_getUT(key);
+  if(!arr.length){alert('Ingen tester å eksportere.');return;}
+  const keys=Object.keys(arr[0]).filter(k=>k!=='id');
+  const csv=[keys.join(';'),...arr.map(e=>keys.map(k=>`"${(e[k]||'').toString().replace(/"/g,'""')}"`).join(';'))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=(type==='glid'?'egne_glidtester':'egne_festetester')+'.csv';
+  a.click();
+}
+
+function exportTestsJSON(type){
+  const key=type==='glid'?'userGlidtester':'userFestetester';
+  const arr=_getUT(key);
+  if(!arr.length){alert('Ingen tester å eksportere.');return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(arr,null,2)],{type:'application/json'}));
+  a.download=(type==='glid'?'egne_glidtester':'egne_festetester')+'.json';
+  a.click();
+}
+
+function importTests(type,input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!Array.isArray(data))throw new Error('not array');
+      const key=type==='glid'?'userGlidtester':'userFestetester';
+      const existing=_getUT(key);
+      const ids=new Set(existing.map(e=>e.id));
+      const added=data.filter(e=>e.id&&!ids.has(e.id));
+      _saveUT(key,[...existing,...added]);
+      if(type==='glid')renderEgneGlid();else renderEgneFeste();
+      alert(added.length+' nye tester ble importert.');
+    }catch(err){alert('Ugyldig JSON-fil. Kontroller formatet.');}
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+</script>
+
+<!-- ===== PRODUKTER TAB ===== -->
+<div id="produkter" class="tab">
+<div class="card" style="padding:12px 16px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    <h2 style="margin-bottom:0">📦 Produktoversikt</h2>
+    <div style="display:flex;gap:6px">
+      <button onclick="filterProds('all')" id="pf-all" style="background:var(--blue);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Alle</button>
+      <button onclick="filterProds('glid')" id="pf-glid" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Glid</button>
+      <button onclick="filterProds('feste')" id="pf-feste" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Feste</button>
+    </div>
+  </div>
+  <div style="font-size:.78rem;color:var(--muted);margin-top:4px">Klikk på et produkt for detaljer, pris og lenke til Bull</div>
+</div>
+<div id="prodList"></div>
+
+<!-- Product Modal -->
+<div id="prodModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.45)" onclick="if(event.target===this)closeProdModal()">
+  <div style="position:absolute;bottom:0;left:0;right:0;max-height:88vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:20px 18px 40px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+      <div id="modalHeader"></div>
+      <button onclick="closeProdModal()" style="background:none;border:none;font-size:1.4rem;color:var(--muted);cursor:pointer;padding:0 0 0 10px">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== EGNE GLIDTESTER TAB ===== -->
+<div id="egneGlid" class="tab">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">🔬 Egne glidtester</h2>
+  <p class="section-note" style="margin-bottom:14px">Registrer dine egne glidtester. Lagres i nettleseren – eksporter til CSV eller JSON for sikkerhetskopiering.</p>
+  <div class="utest-form">
+    <div style="font-size:.82rem;font-weight:700;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px">➕ Legg til test</div>
+    <div class="utest-grid">
+      <label>Dato<input type="date" id="egDato"></label>
+      <label>Sted<input type="text" id="egSted" placeholder="F.eks. Bymarka"></label>
+      <label>Lufttemp (°C)<input type="number" id="egTemp" step="0.5" placeholder="-5"></label>
+      <label>Fuktighet (%)<input type="number" id="egFukt" min="0" max="100" placeholder="75"></label>
+      <label>Snøtype<select id="egSnow">
+        <option value="">Velg…</option>
+        <option>nysnø</option><option>gammelsnø</option><option>kram snø</option>
+        <option>grov/våt snø</option><option>is</option><option>kunstsnø</option>
+      </select></label>
+      <label>Vær<select id="egVaer">
+        <option value="">Velg…</option>
+        <option>klarvær</option><option>lett skyet</option><option>overskyet</option>
+        <option>snøvær</option><option>regn</option><option>tåke</option>
+      </select></label>
+      <label>Score<select id="egPlass">
+        <option value="">–</option>
+        <option>⭐⭐⭐ Perfekt</option>
+        <option>⭐⭐ Meget god</option>
+        <option>⭐ God</option>
+        <option>Middels</option>
+        <option>Dårlig</option>
+        <option>Helt elendig</option>
+      </select></label>
+      <label>Produkt<input type="text" id="egProdukt" placeholder="F.eks. Swix LF7"></label>
+      <label>Type<select id="egType">
+        <option value="">Velg…</option>
+        <option>Pulver</option><option>Liquid</option><option>Glider</option>
+        <option>Glider+Liquid</option><option>Pulver+Liquid</option>
+        <option>Glider+Pulver</option><option>Base</option><option>Annet</option>
+      </select></label>
+      <label>Base (underlags-produkt)<input type="text" id="egBase" placeholder="F.eks. Swix PS6"></label>
+      <label>Pålegging<input type="text" id="egPaaleg" placeholder="F.eks. Cork inn, 1 lag"></label>
+      <label>Avtagning<input type="text" id="egAvtag" placeholder="F.eks. Stålbørste + nylon rotor"></label>
+      <label class="span2">Kommentar<input type="text" id="egKomm" placeholder="Notater, observasjoner, resultat…"></label>
+    </div>
+    <div class="utest-actions">
+      <button class="btn-ut-add" onclick="saveEgneGlid()">💾 Lagre test</button>
+      <button class="btn-ut-sec" onclick="exportTests('glid')">⬇️ Eksporter CSV</button>
+      <button class="btn-ut-sec" onclick="exportTestsJSON('glid')">⬇️ Eksporter JSON</button>
+      <label class="btn-ut-sec" style="cursor:pointer;margin:0">⬆️ Importer JSON<input type="file" accept=".json" style="display:none" onchange="importTests('glid',this)"></label>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <span id="egGlidCount" class="ut-count"></span>
+    <input type="text" id="egGlidSearch" class="ut-search" placeholder="Søk produkt, sted, snøtype…" oninput="renderEgneGlid()">
+  </div>
+  <div class="ut-table-wrap">
+    <table class="ut-table">
+      <thead><tr>
+        <th>Dato</th><th>Sted</th><th>Temp</th><th>Fukt%</th><th>Snøtype</th><th>Vær</th>
+        <th>Score</th><th>Base</th><th>Produkt</th><th>Type</th><th>Pålegging</th><th>Avtagning</th><th>Kommentar</th><th></th>
+      </tr></thead>
+      <tbody id="egGlidBody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ===== EGNE FESTETESTER TAB ===== -->
+<div id="egneFeste" class="tab">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">📝 Egne festetester</h2>
+  <p class="section-note" style="margin-bottom:14px">Registrer dine egne festesmøringstester. Lagres i nettleseren – eksporter for sikkerhetskopiering.</p>
+  <div class="utest-form">
+    <div style="font-size:.82rem;font-weight:700;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px">➕ Legg til test</div>
+    <div class="utest-grid">
+      <label>Dato<input type="date" id="efDato"></label>
+      <label>Sted<input type="text" id="efSted" placeholder="F.eks. Bymarka"></label>
+      <label>Lufttemp (°C)<input type="number" id="efTempLuft" step="0.5" placeholder="-2"></label>
+      <label>Snøtemp (°C)<input type="number" id="efTempSno" step="0.5" placeholder="-3"></label>
+      <label>Fuktighet (%)<input type="number" id="efFukt" min="0" max="100" placeholder="70"></label>
+      <label>Snøtype<select id="efSnow">
+        <option value="">Velg…</option>
+        <option>nysnø</option><option>gammelsnø</option><option>kram snø</option>
+        <option>grov/våt snø</option><option>is</option><option>kunstsnø</option>
+      </select></label>
+      <label>Vær<select id="efVaer">
+        <option value="">Velg…</option>
+        <option>klarvær</option><option>lett skyet</option><option>overskyet</option>
+        <option>snøvær</option><option>regn</option><option>tåke</option>
+      </select></label>
+      <label>Produkt / smøring<input type="text" id="efProdukt" placeholder="F.eks. Swix V40 + KB20C"></label>
+      <label>Soner<input type="text" id="efSoner" placeholder="F.eks. 45 cm festesone"></label>
+      <label>Feste (adhesjon)<select id="efFeste">
+        <option value="">–</option>
+        <option>1 – Ingen feste</option><option>2 – Dårlig</option>
+        <option>3 – Greit</option><option>4 – Godt</option><option>5 – Perfekt</option>
+      </select></label>
+      <label>Glid-tap<select id="efGlid">
+        <option value="">–</option>
+        <option>Lite tap</option><option>Noe tap</option><option>Mye tap</option>
+      </select></label>
+      <label>Holdbarhet<select id="efHold">
+        <option value="">–</option>
+        <option>Dårlig</option><option>OK</option><option>God</option><option>Svært god</option>
+      </select></label>
+      <label class="span2">Kommentar<input type="text" id="efKomm" placeholder="Notater, observasjoner, endringer underveis…"></label>
+    </div>
+    <div class="utest-actions">
+      <button class="btn-ut-add" onclick="saveEgneFeste()">💾 Lagre test</button>
+      <button class="btn-ut-sec" onclick="exportTests('feste')">⬇️ Eksporter CSV</button>
+      <button class="btn-ut-sec" onclick="exportTestsJSON('feste')">⬇️ Eksporter JSON</button>
+      <label class="btn-ut-sec" style="cursor:pointer;margin:0">⬆️ Importer JSON<input type="file" accept=".json" style="display:none" onchange="importTests('feste',this)"></label>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <span id="efCount" class="ut-count"></span>
+    <input type="text" id="efSearch" class="ut-search" placeholder="Søk produkt, sted, snøtype…" oninput="renderEgneFeste()">
+  </div>
+  <div class="ut-table-wrap">
+    <table class="ut-table">
+      <thead><tr>
+        <th>Dato</th><th>Sted</th><th>Luftt.</th><th>Snøt.</th><th>Fukt%</th>
+        <th>Snøtype</th><th>Vær</th><th>Produkt</th><th>Soner</th>
+        <th>Feste</th><th>Glid-tap</th><th>Holdbarhet</th><th>Kommentar</th><th></th>
+      </tr></thead>
+      <tbody id="efBody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ===== INFO MODAL ===== -->
+<div id="infoModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5)" onclick="if(event.target===this)closeInfo()">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,560px);max-height:85vh;overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,.25)">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#1a5fa8,#0d3f77);color:#fff;padding:22px 22px 18px;border-radius:18px 18px 0 0;position:sticky;top:0;z-index:2">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:1.15rem;font-weight:800;margin-bottom:3px">ℹ️ Om Smøreassistenten</div>
+          <div style="font-size:.8rem;opacity:.8">Glidsmøring · Festesmøring · Egne tester</div>
+        </div>
+        <button onclick="closeInfo()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">✕</button>
+      </div>
+    </div>
+    <!-- Body -->
+    <div style="padding:20px 22px 26px">
+
+      <p style="font-size:.88rem;line-height:1.65;color:#444;margin:0 0 18px">
+        Smøreassistenten hjelper deg å velge riktig glidsmøring og festesmøring basert på daglige
+        snø- og værforhold. Du kan hente værmeldingen automatisk fra yr.no, og siden beregner
+        anbefalinger fra to uavhengige datakilder.
+      </p>
+
+      <!-- Fane-oversikt -->
+      <div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1a5fa8;margin-bottom:10px">Faner og funksjoner</div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">⛷️ Gliding</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Velg sted og hent vær automatisk, eller fyll inn temperatur, snøtype og fuktighet manuelt.
+            Siden beregner og viser anbefalinger fra to kilder side om side:
+            <br>• <strong>Bull-anbefalinger</strong> – basert på produktguiden fra Bull Superski (artikkel)
+            <br>• <strong>Glidtestdata</strong> – basert på 31 reelle testdager fra Jonas Hylens Glidprosjekt
+            <br>Begge beregner prosentvis treff og sorterer produktene etter beste samsvar.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🎿 Festesmøring</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Anbefaler riktig klister eller tørrvoks basert på lufttemperatur og snøtype.
+            Viser fremgangsmåte for pålegging og tips til smøresoner.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📊 Glidprosjekt</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Komplett tabell over alle 31 testdager fra Glidprosjektet (2023–2026).
+            Filtrerbar på snøtype og år, og sorterbar på alle kolonner. Inneholder plassering,
+            produkt, type, påleggings- og avtagningsmetode for hvert produkt i hver test.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🏁 Renntips</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Smøretips og produktanbefalinger spesifikt rettet mot Holmenkollmarsjen og andre
+            langrennsrenn. Generelle råd om strategi og produktvalg for konkurransesituasjoner.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🌤️ Granåsen</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Live værinformasjon fra Granåsen skistadion i Trondheim, hentet direkte fra
+            met.no sitt API. Viser temperatur, nedbør og vindforhold.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📦 Produkter</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Komplett produktoversikt over alle kjente glide- og festeprodukter i databasen.
+            Klikk på et produkt for å se temperaturspenn, bruksområde, påleggingsmetode,
+            pris og direktelenke til Bull Superski.
+          </div>
+        </div>
+
+        <div style="background:#e8f0fb;border:1.5px solid #c5d8f2;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🔬 Egne glidtester</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Registrer dine egne glidtester med dato, sted, produkt, plassering og fremgangsmåte.
+            Data lagres i nettleseren (localStorage) og forsvinner ikke ved sideoppdatering.
+            Eksporter til CSV eller JSON for sikkerhetskopiering, og importer tilbake om du bytter enhet.
+          </div>
+        </div>
+
+        <div style="background:#e8f0fb;border:1.5px solid #c5d8f2;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📝 Egne festetester</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Samme konsept som Egne glidtester, men tilpasset festesmøring med felt for
+            lufttemp, snøtemp, smøresoner, adhesjon (1–5), glid-tap og holdbarhet.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Datakilder -->
+      <div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1a5fa8;margin:18px 0 10px">Datakilder</div>
+      <div style="font-size:.82rem;color:#555;line-height:1.65;background:#f4f6fa;border-radius:10px;padding:12px 14px">
+        Glidprosjekt-data er hentet fra <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt" target="_blank" style="color:#1a5fa8;font-weight:600">Bull Superski sitt Glidprosjekt</a> ved Jonas Hylen.
+        Bull-anbefalingene er basert på produktguiden fra Bull Superski.
+        Værmeldinger hentes fra <a href="https://api.met.no" target="_blank" style="color:#1a5fa8;font-weight:600">Meteorologisk institutts API (met.no)</a>.
+        Stedsøk bruker <a href="https://nominatim.openstreetmap.org" target="_blank" style="color:#1a5fa8;font-weight:600">Nominatim / OpenStreetMap</a>.
+      </div>
+
+      <div style="margin-top:18px;text-align:center">
+        <button onclick="closeInfo()" style="background:linear-gradient(135deg,#1a5fa8,#0d3f77);color:#fff;border:none;border-radius:10px;padding:11px 28px;font-size:.9rem;font-weight:700;cursor:pointer">Lukk</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== GENERELLE RÅD TAB ===== -->
+<div id="generelleRad" class="tab">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">💬 Generelle råd fra Bull Superski</h2>
+  <p class="section-note">Strukturerte råd fra e-postdialog med Jonas Hylen ved Bull Superski (februar–mars 2026).</p>
+</div>
+
+<!-- Metting / Grunnprepp -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:var(--blue);color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">GRUNNPREPP</span> Metting av ski
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ol style="margin:0;padding-left:20px">
+      <li>Varm inn <strong>grafitt</strong> 3–4 ganger med smørejern på så høy varme som mulig. Sikle og børst godt. Bruk produkt med høyest mulig grafittandel – Star sin er et godt valg.</li>
+      <li>Legg på <strong>PS6</strong> på høyest mulig varme, 3–4 ganger. Sikle og børst godt.</li>
+      <li>Vask ned skiene godt – da er de klare for dagsaktuell glider.</li>
+    </ol>
+    <div class="tip-box" style="margin-top:10px">💡 Etter kjøp eller slip bør du mette skiene. Etter det er det som regel nok å fylle på med glider jevnlig når du føler det trengs.</div>
+  </div>
+</div>
+
+<!-- Rensing -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:var(--blue);color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">RENSING</span> Riktig rensemetode
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ul style="margin:0;padding-left:20px">
+      <li>Bruk <strong>ultrafin stålbørste for hånd</strong> – Swix sin er et godt alternativ. Jobbe ned i strukturen med børsten, deretter tørk av.</li>
+      <li>Bruk <strong>rotorbørste</strong> når vasken er tørr for å børste av smuss. Kun ultrafin stål til å jobbe rensen ned i skia.</li>
+      <li>Det er normalt at det kommer svart støv/skitt på fiberlenet etter rotorbørstig – ikke et tegn på feil.</li>
+    </ul>
+    <div class="tip-box" style="margin-top:10px">💡 Gjerne bruk PS6 etter vask! Det vil bare gjøre skiene godt.</div>
+  </div>
+</div>
+
+<!-- Liquid -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:#2471c0;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">LIQUID</span> Når og hvordan
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ul style="margin:0;padding-left:20px">
+      <li><strong>Vått føre (påskeføre):</strong> Liquid alene på rensede ski fungerer svært bra.</li>
+      <li><strong>Fuktig (ikke helt vått):</strong> Legg pulver eller glider under, liquid på topp.</li>
+      <li><strong>Varmt:</strong> HWK UHX Warm Liquid alene er bra. Toko Jet Mid Liquid er bra på topp av pulver/glider.</li>
+      <li>De fleste liquids sprayer du bare på og gåes på mens de er våte – ingen børsting.</li>
+      <li>Swix-liquids er alkoholbaserte → børstes med ull på rotodrill når de har tørket.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Glidetyper / tommelfingerregel -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:#2e7d32;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">GLIDING</span> Tommelfingerregler
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ul style="margin:0;padding-left:20px">
+      <li><strong>Blokkglidere:</strong> Fungerer best på kaldt føre.</li>
+      <li><strong>Pulver:</strong> Allround – trumfer ofte det meste. Rent pulver har vist seg å slå mange kombinasjoner.</li>
+      <li><strong>Liquid:</strong> Svært bra alene på vått og typisk påskeføre.</li>
+      <li><strong>Swix PS6:</strong> Bred glider som har vist seg best på omdannet kald snø, men fungerer i mange situasjoner. Anbefales etter vask og som underlag.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Produktliste -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:12px;display:flex;align-items:center;gap:7px">
+    <span style="background:#6a1b9a;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">PRODUKTER</span> Anbefalte produkter (smørekoffert)
+  </h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;font-size:.84rem">
+    <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+      <div style="font-weight:700;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">❄️ Kaldt – Glider/Pulver</div>
+      <div>Swix PS6</div><div>Toko High Performance Blå</div>
+    </div>
+    <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+      <div style="font-weight:700;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">🎯 Medium – Glider/Pulver</div>
+      <div>HWK UHX Middle Powder</div><div>Toko High Performance Rød</div><div>SkiGo LDQ 157 3.0</div>
+    </div>
+    <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+      <div style="font-weight:700;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">☀️ Varmt – Glider/Pulver</div>
+      <div>Toko High Performance Gul</div><div>HWK UHX Warm Powder</div><div>SkiGo LDQ 157 3.0</div>
+    </div>
+    <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+      <div style="font-weight:700;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">💧 Liquid</div>
+      <div>Toko Jet Mid Liquid</div><div>Toko Jet Warm Liquid</div><div>HWK UHX Warm Liquid</div>
+      <div>Swix Marathon Liquid <span style="font-size:.72rem;color:var(--muted)">(bra på nysnø)</span></div><div>Star Warm Liquid</div>
+    </div>
+    <div style="background:#e8f5e9;border-radius:10px;padding:12px 14px">
+      <div style="font-weight:700;color:#2e7d32;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">🎿 Feste – Klister</div>
+      <div>Guru 39 Extreme hard</div><div>Swix KX20, KX35N</div><div>Vauhti LDR</div>
+      <div>Rode KR3, KM3, KRS3</div>
+    </div>
+    <div style="background:#e8f5e9;border-radius:10px;padding:12px 14px">
+      <div style="font-weight:700;color:#2e7d32;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">🎿 Feste – Voks</div>
+      <div>Swix VG30, V30, V40, V45</div><div>Rode T-Line V0, Super Weiss</div>
+      <div>Rode GT Carrot, GT Pink</div>
+    </div>
+  </div>
+</div>
+
+<!-- Festesmøring Granåsen -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:#2e7d32;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">FESTE</span> Spesielt om Granåsen
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ul style="margin:0;padding-left:20px">
+      <li>Granåsen har kunstsnø i bunn → fuktigere og mer slitasje på feste. Det blir stadig mer klister i bunnen pga kunstsnø.</li>
+      <li>Klister/voks-blanding fungerer selv ned til –15°C.</li>
+      <li><strong>Swix Wax Machine</strong> anbefales: gir fine resultater for tynt klisterbelegg og ferdigblandede klister/voks-blandinger.</li>
+    </ul>
+    <div style="background:#f5f5f5;border-radius:8px;padding:10px 13px;margin-top:10px;font-size:.82rem">
+      <strong>Smøresoner (generell regel):</strong><br>
+      0,2 m – voks holder til hit<br>
+      0,4 m – klister ut til hit<br>
+      0,6 m – for de som liker litt mindre feste, eller for å bygge lag
+    </div>
+  </div>
+</div>
+
+<!-- Drill og børster -->
+<div class="card" style="margin-bottom:12px">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:#555;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">UTSTYR</span> Drill og børster
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ul style="margin:0;padding-left:20px">
+      <li>Anbefalt drill: minst <strong>1800 RPM</strong>. Bull bruker Dewalt – men mange merker fungerer.</li>
+      <li><strong>Red Creek stål- og hestehårsbørste</strong> anbefales til rotor.</li>
+      <li>Ultrafin stålbørste for hånd til rensing.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Ski til datter -->
+<div class="card">
+  <h3 style="color:var(--blue);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+    <span style="background:#888;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">SKI</span> Fischer Speedmax 902 – råd
+  </h3>
+  <div style="font-size:.88rem;line-height:1.7;color:var(--text)">
+    <ul style="margin:0;padding-left:20px">
+      <li>Speedmax 3D Classic 902 er designet for <strong>varmere og våtere føre</strong>. Med kammerhøyden til 63 kg fungerer den som en klisterski.</li>
+      <li>BSK-7 slip passer godt til dette.</li>
+      <li>Kan brukes med klister med dekk om du legger tynt.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+</body>
+</html>
+                                                                                                                                                   
