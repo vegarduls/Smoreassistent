@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smøreassistent</title>
+<link rel="manifest" id="pwaManifest">
+<meta name="theme-color" content="#1a5fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smøreassistent">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg viewBox='0 0 110 90' xmlns='http://www.w3.org/2000/svg' fill='none'><!-- Skis (back) --><path d='M10 76 Q33 74 58 74' stroke='%231a5fa8' stroke-width='2.8' stroke-linecap='round'/><path d='M50 73 Q73 72 98 70' stroke='%231a5fa8' stroke-width='2.8' stroke-linecap='round'/><!-- Back pole --><path d='M83 22 L80 52' stroke='%231a5fa8' stroke-width='2.5' stroke-linecap='round'/><path d='M78 51 L83 54 L80 52' stroke='%231a5fa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><!-- Front pole --><path d='M28 46 L10 72' stroke='%231a5fa8' stroke-width='2.5' stroke-linecap='round'/><path d='M8 71 L13 74 L10 72' stroke='%231a5fa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><!-- Left leg (back/trailing) --><path d='M54 48 Q46 60 34 74' stroke='%231a5fa8' stroke-width='6' stroke-linecap='round'/><!-- Right leg (forward/leading) --><path d='M54 48 Q62 59 68 73' stroke='%231a5fa8' stroke-width='6' stroke-linecap='round'/><!-- Torso --><path d='M64 20 Q60 32 54 48' stroke='%231a5fa8' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/><!-- Right arm (back, up-right) --><path d='M66 28 L83 22' stroke='%231a5fa8' stroke-width='5' stroke-linecap='round'/><!-- Left arm (forward, down-left) --><path d='M60 32 L28 46' stroke='%231a5fa8' stroke-width='5' stroke-linecap='round'/><!-- Head --><circle cx='66' cy='11' r='8.5' fill='%231a5fa8'/></svg>"><style>
 :root{--blue:#1a5fa8;--blue-light:#e8f0fb;--blue-mid:#3d7ec4;--green:#2e7d32;--bg:#f4f6fa;--card:#fff;--border:#d0d8e8;--text:#1a2233;--muted:#6b7a99;--radius:12px;--shadow:0 2px 12px rgba(26,95,168,0.09);}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -16,8 +21,9 @@ nav{background:var(--blue);display:flex;overflow-x:auto;border-bottom:3px solid 
 nav button{flex:0 0 auto;background:none;border:none;color:rgba(255,255,255,0.7);padding:12px 14px;font-size:.88rem;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .2s;}
 nav button.active{color:#fff;border-bottom-color:#fff;background:rgba(255,255,255,0.08);}
 nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
-.tab{display:none;padding:16px 14px 40px;max-width:1400px;margin:0 auto;}
-#glidprosjekt{max-width:none;padding:12px 16px 40px;}
+.tab{display:none;padding:16px 14px 40px;max-width:900px;margin:0 auto;}
+#glidprosjekt,#produkter,#smoretips,#generelleRad{max-width:none;}
+#glidprosjekt{padding:12px 16px 40px;}
 .tab.active{display:block;}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:16px 18px;margin-bottom:14px;}
 .card h2{font-size:.95rem;font-weight:700;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
@@ -136,6 +142,29 @@ nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
 .gp-table th.sort-asc .sort-arrow::after{content:'▲';opacity:1;}
 .gp-table th.sort-desc .sort-arrow::after{content:'▼';opacity:1;}
 .gp-table th:not(.sort-asc):not(.sort-desc) .sort-arrow::after{content:'⇅';}
+/* ── Layout refinements ── */
+/* Number inputs fill their column equally */
+.field input[type="number"]{max-width:none;width:100%;}
+/* Temp-field fills its column */
+.temp-field{max-width:none;width:100%;}
+/* Location search row: constrain button width */
+.loc-row button{white-space:nowrap;flex-shrink:0;}
+/* Field-row: full width, equal 1fr columns */
+.field-row{max-width:none;width:100%;}
+/* Slider row full width */
+.field input[type="range"]{max-width:none;width:100%;}
+/* Egne tester form: constrain width on wide screens */
+.utest-form{max-width:900px;}
+.utest-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+/* Cards in egne-tester: limit search input */
+.ut-search{max-width:240px;}
+/* Results section – let it breathe full width */
+#allRecsArea,.recs-grid{max-width:none;}
+/* Generelle råd cards: full readable width */
+#generelleRad .card{max-width:none;}
+/* Granåsen: always full width */
+#metnet{max-width:100%!important;}
+
 </style>
 </head>
 <body>
@@ -165,6 +194,7 @@ nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
   <circle cx="66" cy="11" r="8.5" fill="currentColor"/>
 </svg></div>
   <div><h1>Smøreassistent</h1><p>Glidsmøring · Bull Anbefalinger · Festesmøring</p></div>
+  <button id="installBtn" onclick="installPWA()" title="Installer som app" style="display:none;margin-left:auto;margin-right:46px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:6px 11px;font-size:.76rem;font-weight:700;cursor:pointer;white-space:nowrap;align-items:center;gap:5px">📲 Installer</button>
 </header>
 <nav>
   <button class="active" onclick="showTab('bull',this)">⛷️ Gliding</button>
@@ -173,12 +203,15 @@ nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
     <button id="diverseBtn" onclick="toggleDiverse(event)">📋 Diverse ▾</button>
     <div class="nav-drop-menu">
       <button onclick="showTab('glidprosjekt',this)">📊 Glidprosjekt</button>
-      <button onclick="showTab('egneGlid',this)">🔬 Egne glidtester</button>
-      <button onclick="showTab('egneFeste',this)">📝 Egne festetester</button>
       <button onclick="showTab('metnet',this)">🌤️ Granåsen nå</button>
       <button onclick="showTab('produkter',this)">📦 Produkter</button>
       <button onclick="showTab('smoretips',this)">🏁 Renntips</button>
       <button onclick="showTab('generelleRad',this)">💬 Generelle råd</button>
+      <button onclick="showTab('smorelogg',this)">📔 Smørelogg</button>
+      <button onclick="showTab('struktur',this)">🏗️ Struktur</button>
+      <button onclick="showTab('vedlikehold',this)">🔧 Vedlikehold</button>
+      <button onclick="showTab('delTips',this)">📤 Del tips</button>
+      <button onclick="showTab('pwaInfo',this)">📲 Installer</button>
     </div>
   </div>
 </nav>
@@ -822,7 +855,7 @@ async function doFetchWeather(){
     html+=`<div style="font-size:.75rem;color:var(--muted);margin-top:4px">✅ Feltene er forhåndsutfylt. Klikk en timeboks for å bruke den temperaturen.</div>`;
     disp.innerHTML=html;
     const fb=document.getElementById('festeWeatherBar');
-    if(fb)fb.innerHTML=`<div class="weather-bar"><div class="w-item"><div class="w-icon">${wIcon}</div></div><div class="w-item"><div class="w-label">Sted</div><div class="w-val">${locName.split(',')[0]}</div></div><div class="w-item"><div class="w-label">Temp</div><div class="w-val">${airT>0?'+':''}${airT}°C</div></div><div class="w-item"><div class="w-label">Fuktighet</div><div class="w-val">${hum}%</div></div><div class="w-item"><div class="w-label">Vær</div><div class="w-val">${wDesc}</div></div></div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">✅ Temperatur er fylt inn. Velg snøtype og trykk «Finn festesmøring».</div>`;
+    if(fb)fb.innerHTML=`<div class="weather-bar"><div class="w-item"><div class="w-icon">${wIcon}</div></div><div class="w-item"><div class="w-label">Sted</div><div class="w-val">${locName.split(',')[0]}</div></div><div class="w-item"><div class="w-label">Temp</div><div class="w-val">${airT>0?'+':''}${airT}°C</div></div><div class="w-item"><div class="w-label">Fuktighet</div><div class="w-val">${hum}%</div></div><div class="w-item"><div class="w-label">Vær</div><div class="w-val">${wDesc}</div></div></div>`+buildHourlyForecast(ts)+`<div style="font-size:.75rem;color:var(--muted);margin-top:4px">✅ Temperatur er fylt inn. Klikk en timeboks for å velge tidspunkt, velg snøtype og trykk «Finn festesmøring».</div>`;
     const fl=document.getElementById('festeLocSearch');if(fl)fl.value=locName.split(',')[0];
   }catch(e){
     disp.innerHTML=`<div style="color:#c62828;font-size:.88rem;padding:10px 0">⚠️ Kunne ikke hente vær: ${e.message}. Fyll inn manuelt.</div>`;
@@ -1091,42 +1124,104 @@ const festeProds=[
 const catLabelsGlid=[{key:'underlag',label:'Underlagsglider',icon:'📦'},{key:'pulver_kald',label:'Kalde pulvere (under –8°C)',icon:'❄️'},{key:'pulver_medium',label:'Medium pulvere',icon:'🎯'},{key:'pulver_varm',label:'Varme pulvere',icon:'☀️'},{key:'flytende',label:'Flytende glidere',icon:'💧'},{key:'ullblokk',label:'Ullblokker',icon:'🧶'}];
 
 let currentFilter='all';
-function filterProds(f){
-  currentFilter=f;
-  ['all','glid','feste'].forEach(k=>{const b=document.getElementById('pf-'+k);if(b){b.style.background=k===f?'var(--blue)':'var(--bg)';b.style.color=k===f?'#fff':'var(--text)';}});
+let currentSnow='all';
+let currentBrand='all';
+
+const snowDisplayMap={
+  'nysnø':'Nysnø','grovkornet':'Omdannet','grov_vat':'Grov/Vått',
+  'kunstsno':'Kunstsnø','kompakt_vat':'Kompakt/Vått','is':'Is'
+};
+const snowColors={
+  'nysnø':'#1565c0','grovkornet':'#5d4037','grov_vat':'#1b5e20',
+  'kunstsno':'#6a1b9a','kompakt_vat':'#e65100','is':'#00838f'
+};
+
+function setFilter(type,val){
+  if(type==='type'){currentFilter=val;['all','glid','feste'].forEach(k=>{const b=document.getElementById('pf-'+k);if(b){b.style.background=k===val?'var(--blue)':'var(--bg)';b.style.color=k===val?'#fff':'var(--text)';}});}
+  if(type==='snow'){currentSnow=val;document.querySelectorAll('.pf-snow').forEach(b=>{b.style.background=b.dataset.val===val?'#1565c0':'var(--bg)';b.style.color=b.dataset.val===val?'#fff':'var(--text)';});}
+  if(type==='brand'){currentBrand=val;document.querySelectorAll('.pf-brand').forEach(b=>{b.style.background=b.dataset.val===val?'#333':'var(--bg)';b.style.color=b.dataset.val===val?'#fff':'var(--text)';});}
   renderProdList();
+}
+// Keep old filterProds for backwards compat
+function filterProds(f){setFilter('type',f);}
+
+
+function prodMatchesSnow(p, snowFilter){
+  if(snowFilter==='all')return true;
+  if(Array.isArray(p.snow))return p.snow.includes(snowFilter);
+  // feste products have snow as string
+  const sl=snowFilter.toLowerCase();
+  return (p.snow||'').toLowerCase().includes(sl)||
+    (snowFilter==='nysnø'&&(p.snow||'').toLowerCase().includes('nysnø'))||
+    (snowFilter==='grovkornet'&&(p.snow||'').toLowerCase().includes('omdannet'))||
+    (snowFilter==='grov_vat'&&((p.snow||'').toLowerCase().includes('vå')||(p.snow||'').toLowerCase().includes('slush')))||
+    (snowFilter==='kunstsno'&&(p.snow||'').toLowerCase().includes('kunstsn'))||
+    (snowFilter==='is'&&(p.snow||'').toLowerCase().includes('is'));
+}
+
+function prodMatchesBrand(p, brandFilter){
+  if(brandFilter==='all')return true;
+  const brand=Array.isArray(p.snow)?p.name.split(' ')[0]:p.brand||p.name.split(' ')[0];
+  return brand.toLowerCase()===brandFilter.toLowerCase();
+}
+
+function snowChips(snowArr){
+  if(!snowArr||!snowArr.length)return '';
+  return snowArr.map(s=>{
+    const label=snowDisplayMap[s]||s;
+    const color=snowColors[s]||'#555';
+    return `<span style="background:${color}18;color:${color};border:1px solid ${color}44;border-radius:12px;padding:1px 7px;font-size:.66rem;font-weight:700;white-space:nowrap">${label}</span>`;
+  }).join(' ');
 }
 
 function renderProdList(){
   const out=document.getElementById('prodList');if(!out)return;
-  let html='';
+  let html='';let totalShown=0;
   if(currentFilter!=='feste'){
-    html+=`<div style="background:var(--blue);color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-top:0">Glideprodukter</div>`;
+    let glidHtml='';let glidCount=0;
     for(const{key,label,icon}of catLabelsGlid){
-      const prods=bullData[key]||[];if(!prods.length)continue;
-      html+=`<div style="background:var(--bg);padding:6px 16px 3px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${icon} ${label}</div>`;
+      const prods=(bullData[key]||[]).filter(p=>prodMatchesSnow(p,currentSnow)&&prodMatchesBrand(p,currentBrand));
+      if(!prods.length)continue;
+      let catHtml=`<div style="background:var(--bg);padding:6px 16px 3px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${icon} ${label}</div>`;
       const sorted=[...prods].sort((a,b)=>a.name.localeCompare(b.name,'no'));
       for(const p of sorted){
         const brand=p.name.split(' ')[0];const bi=brandsInfo[brand]||brandsInfo['SkiGo']||{color:'#1a5fa8'};
-        html+=`<div class="prod-row" onclick="showProdModal('glid','${key}','${p.name.replace(/'/g,"\\'")}')"><div style="display:flex;align-items:center;gap:10px"><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;white-space:nowrap">${brand}</span><div><div style="font-size:.88rem;font-weight:600">${p.name}</div><div style="font-size:.74rem;color:var(--muted)">${p.tempMin}° / ${p.tempMax}°C</div></div></div><span style="font-size:.72rem;color:var(--muted)">›</span></div>`;
+        const chips=snowChips(p.snow);
+        catHtml+=`<div class="prod-row" onclick="showProdModal('glid','${key}','${p.name.replace(/'/g,"\'")}')"><div style="display:flex;align-items:flex-start;gap:10px;flex:1"><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-top:2px">${brand}</span><div style="flex:1"><div style="font-size:.88rem;font-weight:600">${p.name}</div><div style="font-size:.74rem;color:var(--muted);margin-top:1px">${p.tempMin > 0 ? '+' : ''}${p.tempMin}° / ${p.tempMax > 0 ? '+' : ''}${p.tempMax}°C</div>${chips?`<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${chips}</div>`:''}</div></div><span style="font-size:.72rem;color:var(--muted);margin-left:6px">›</span></div>`;
+        glidCount++;
       }
+      glidHtml+=catHtml;
+    }
+    if(glidCount>0){
+      html+=`<div style="background:var(--blue);color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-top:0">Glideprodukter (${glidCount})</div>`;
+      html+=glidHtml;totalShown+=glidCount;
     }
   }
   if(currentFilter!=='glid'){
-    html+=`<div style="background:#2e7d32;color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase">Festeprodukter</div>`;
     const festeCats=['Grunnvoks','Tørrvoks','Klisterbasis','Klister'];
+    let festeHtml='';let festeCount=0;
     for(const cat of festeCats){
-      const prods=festeProds.filter(p=>p.cat===cat);if(!prods.length)continue;
-      html+=`<div style="background:var(--bg);padding:6px 16px 3px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${cat}</div>`;
+      const prods=festeProds.filter(p=>p.cat===cat&&prodMatchesSnow(p,currentSnow)&&prodMatchesBrand(p,currentBrand));
+      if(!prods.length)continue;
+      festeHtml+=`<div style="background:var(--bg);padding:6px 16px 3px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${cat}</div>`;
       for(const p of prods){
         const bi=brandsInfo[p.brand]||{color:'#1a5fa8'};
-        html+=`<div class="prod-row" onclick="showProdModal('feste',null,'${p.name.replace(/'/g,"\\'")}')"><div style="display:flex;align-items:center;gap:10px"><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;white-space:nowrap">${p.brand}</span><div><div style="font-size:.88rem;font-weight:600">${p.name}</div><div style="font-size:.74rem;color:var(--muted)">${p.tempMin}° / ${p.tempMax}°C · ${p.snow}</div></div></div><span style="font-size:.72rem;color:var(--muted)">›</span></div>`;
+        // feste snow is a string – display as simple chip
+        const snowStr=p.snow?`<div style="margin-top:4px"><span style="background:#1b5e2018;color:#1b5e20;border:1px solid #1b5e2044;border-radius:12px;padding:1px 7px;font-size:.66rem;font-weight:700">${p.snow}</span></div>`:'';
+        festeHtml+=`<div class="prod-row" onclick="showProdModal('feste',null,'${p.name.replace(/'/g,"\'")}')"><div style="display:flex;align-items:flex-start;gap:10px;flex:1"><span style="background:${bi.color};color:#fff;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-top:2px">${p.brand}</span><div style="flex:1"><div style="font-size:.88rem;font-weight:600">${p.name}</div><div style="font-size:.74rem;color:var(--muted);margin-top:1px">${p.tempMin}° / ${p.tempMax > 0 ? '+' : ''}${p.tempMax}°C</div>${snowStr}</div></div><span style="font-size:.72rem;color:var(--muted);margin-left:6px">›</span></div>`;
+        festeCount++;
       }
     }
+    if(festeCount>0){
+      html+=`<div style="background:#2e7d32;color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase">Festeprodukter (${festeCount})</div>`;
+      html+=festeHtml;totalShown+=festeCount;
+    }
+  }
+  if(totalShown===0){
+    html=`<div style="padding:24px 16px;text-align:center;color:var(--muted);font-size:.9rem">Ingen produkter matcher valgte filtre. <button onclick="setFilter('snow','all');setFilter('brand','all')" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:.9rem;text-decoration:underline">Nullstill filtre</button></div>`;
   }
   out.innerHTML=html;
 }
-
 function findGlidProd(catKey,name){if(catKey&&bullData[catKey])return bullData[catKey].find(p=>p.name===name)||null;for(const cat of Object.values(bullData)){const p=cat.find(x=>x.name===name);if(p)return p;}return null;}
 
 function showProdModal(type,catKey,name){
@@ -1166,7 +1261,7 @@ prodStyle.textContent='.prod-row{display:flex;justify-content:space-between;alig
 document.head.appendChild(prodStyle);
 
 /* ==================== TAB NAV ==================== */
-const diverseTabs=new Set(['glidprosjekt','smoretips','metnet','produkter','egneGlid','egneFeste','generelleRad']);
+const diverseTabs=new Set(['glidprosjekt','smoretips','metnet','produkter','generelleRad','smorelogg','struktur','vedlikehold','delTips','pwaInfo']);
 function showTab(id,btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -1177,10 +1272,12 @@ function showTab(id,btn){
   } else {
     btn.classList.add('active');
   }
-  if(id==='produkter')renderProdList();
+  if(id==='produkter'){renderProdList();fillSammenlignSelects();doSammenlign();}
   if(id==='glidprosjekt')filterGlidTable();
-  if(id==='egneGlid')renderEgneGlid();
-  if(id==='egneFeste')renderEgneFeste();
+  if(id==='smorelogg')renderSmorelogg();
+  if(id==='vedlikehold')renderVedlikehold();
+
+  if(id==='delTips')oppdaterDelPreview();
 }
 function toggleDiverse(e){
   e.stopPropagation();
@@ -1359,7 +1456,7 @@ function renderEgneFeste(){
 
 /* ---------- EKSPORT / IMPORT ---------- */
 function exportTests(type){
-  const key=type==='glid'?'userGlidtester':'userFestetester';
+  const key=type==='glid'?'userGlidtester':type==='feste'?'userFestetester':'smorelogg';
   const arr=_getUT(key);
   if(!arr.length){alert('Ingen tester å eksportere.');return;}
   const keys=Object.keys(arr[0]).filter(k=>k!=='id');
@@ -1371,7 +1468,7 @@ function exportTests(type){
 }
 
 function exportTestsJSON(type){
-  const key=type==='glid'?'userGlidtester':'userFestetester';
+  const key=type==='glid'?'userGlidtester':type==='feste'?'userFestetester':'smorelogg';
   const arr=_getUT(key);
   if(!arr.length){alert('Ingen tester å eksportere.');return;}
   const a=document.createElement('a');
@@ -1400,20 +1497,425 @@ function importTests(type,input){
   input.value='';
 }
 
+/* ==================== PWA ==================== */
+(function(){
+  const manifest={name:'Smøreassistent',short_name:'Smøring',start_url:location.pathname||'/',
+    display:'standalone',background_color:'#f4f6fa',theme_color:'#1a5fa8',
+    description:'Glidsmøring og festesmøring for langrenn',
+    icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a5fa8'/%3E%3Ctext y='.9em' font-size='75' x='12'%3E🎿%3C/text%3E%3C/svg%3E",sizes:'any',type:'image/svg+xml'}]};
+  const el=document.getElementById('pwaManifest');
+  if(el)el.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+  if('serviceWorker' in navigator){
+    const sw=`const C='smoreass-v1';
+self.addEventListener('install',e=>{self.skipWaiting();});
+self.addEventListener('activate',e=>{self.clients.claim();});
+self.addEventListener('fetch',e=>{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+    if(res.ok&&e.request.method==='GET'){const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl));}
+    return res;
+  }).catch(()=>caches.match(e.request))));
+});`;
+    try{const b=new Blob([sw],{type:'text/javascript'});navigator.serviceWorker.register(URL.createObjectURL(b)).catch(()=>{});}catch(e){}
+  }
+})();
+let _pwaPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_pwaPrompt=e;const b=document.getElementById('installBtn');if(b)b.style.display='flex';
+  const b2=document.getElementById('installBtnPage');if(b2)b2.style.display='block';});
+function installPWA(){if(_pwaPrompt){_pwaPrompt.prompt();_pwaPrompt.userChoice.then(()=>{_pwaPrompt=null;document.getElementById('installBtn').style.display='none';});}}
+
+/* ==================== SMØRELOGG ==================== */
+function saveSmorelogg(){
+  const g=id=>document.getElementById(id);
+  const dato=g('slDato')?.value;
+  if(!dato){alert('Fyll inn dato.');return;}
+  const e={id:_uid(),dato,ski:g('slSki')?.value.trim()||'',temp:g('slTemp')?.value||'',
+    snow:g('slSnow')?.value||'',vaer:g('slVaer')?.value||'',
+    glidprod:g('slGlid')?.value.trim()||'',festeprod:g('slFeste')?.value.trim()||'',
+    score:g('slScore')?.value||'',komm:g('slKomm')?.value.trim()||''};
+  const arr=_getUT('smorelogg');arr.push(e);_saveUT('smorelogg',arr);
+  ['slDato','slSki','slTemp','slSnow','slVaer','slGlid','slFeste','slScore','slKomm'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+  renderSmorelogg();
+}
+function deleteSmorelogg(id){
+  if(!confirm('Slette denne loggen?'))return;
+  _saveUT('smorelogg',_getUT('smorelogg').filter(e=>e.id!==id));renderSmorelogg();
+}
+function renderSmorelogg(){
+  const arr=_getUT('smorelogg');
+  const q=(document.getElementById('slSearch')?.value||'').toLowerCase();
+  const rows=arr.filter(e=>!q||(e.ski||'').toLowerCase().includes(q)||(e.glidprod||'').toLowerCase().includes(q)||(e.komm||'').toLowerCase().includes(q)||(e.snow||'').toLowerCase().includes(q));
+  rows.sort((a,b)=>(b.dato||'').localeCompare(a.dato||''));
+  const body=document.getElementById('slBody');if(!body)return;
+  document.getElementById('slCount').textContent=arr.length+' loggføringer'+(q?' ('+rows.length+' vist)':'');
+  if(!rows.length){body.innerHTML='<tr><td colspan="10" class="ut-empty">Ingen logg ennå</td></tr>';return;}
+  const scoreColor={'⭐⭐⭐ Perfekt':'#2e7d32','⭐⭐ Meget god':'#558b2f','⭐ God':'#f9a825','Middels':'#ef6c00','Dårlig':'#c62828','Helt elendig':'#b71c1c'};
+  body.innerHTML=rows.map(e=>`<tr>
+    <td style="white-space:nowrap;font-weight:600">${e.dato||'–'}</td>
+    <td>${e.ski||'–'}</td>
+    <td>${e.temp!==''?e.temp+'°':'–'}</td>
+    <td>${e.snow||'–'}</td>
+    <td>${e.vaer||'–'}</td>
+    <td class="wrap">${e.glidprod||'–'}</td>
+    <td class="wrap">${e.festeprod||'–'}</td>
+    <td style="color:${scoreColor[e.score]||'inherit'};font-weight:600;white-space:nowrap">${e.score||'–'}</td>
+    <td class="wrap">${e.komm||'–'}</td>
+    <td><button class="ut-del" onclick="deleteSmorelogg('${e.id}')" title="Slett">🗑️</button></td>
+  </tr>`).join('');
+}
+
+/* ==================== SAMMENLIGN PRODUKTER ==================== */
+function buildAllProds(){
+  const list=[];
+  const catOrder=['underlag','pulver_kald','pulver_medium','pulver_varm','flytende','ullblokk'];
+  const catN={'underlag':'Underlagsglider','pulver_kald':'Pulver kald','pulver_medium':'Pulver medium',
+    'pulver_varm':'Pulver varm','flytende':'Flytende','ullblokk':'Ullblokk'};
+  for(const cat of catOrder){
+    const arr=[...(bullData[cat]||[])].sort((a,b)=>a.name.localeCompare(b.name,'no'));
+    for(const p of arr)list.push({src:'glid',cat:catN[cat]||cat,...p});
+  }
+  const festeCatOrder=['Grunnvoks','Tørrvoks','Klisterbasis','Klister'];
+  for(const cat of festeCatOrder){
+    const arr=[...festeProds.filter(p=>p.cat===cat)].sort((a,b)=>a.name.localeCompare(b.name,'no'));
+    for(const p of arr)list.push({src:'feste',cat:p.cat,...p});
+  }
+  return list;
+}
+function fillSammenlignSelects(){
+  const prods=buildAllProds();
+  ['samProd1','samProd2'].forEach(id=>{
+    const sel=document.getElementById(id);if(!sel)return;
+    sel.innerHTML='<option value="">– Velg produkt –</option>';
+    let lastCat='';
+    for(const p of prods){
+      if(p.cat!==lastCat){lastCat=p.cat;const og=document.createElement('optgroup');og.label=(p.src==='glid'?'🎿 ':'')+p.cat;sel.appendChild(og);}
+      const o=document.createElement('option');o.value=p.name;o.textContent=p.name;sel.appendChild(o);
+    }
+  });
+}
+function doSammenlign(){
+  const n1=document.getElementById('samProd1')?.value;
+  const n2=document.getElementById('samProd2')?.value;
+  const out=document.getElementById('samResult');if(!out)return;
+  if(!n1||!n2){out.innerHTML='<p style="color:var(--muted)">Velg to produkter for å sammenligne.</p>';return;}
+  const prods=buildAllProds();
+  const p1=prods.find(p=>p.name===n1),p2=prods.find(p=>p.name===n2);
+  if(!p1||!p2){out.innerHTML='<p style="color:#c62828">Fant ikke begge produktene.</p>';return;}
+  const row=(label,v1,v2)=>`<tr><td style="font-weight:600;font-size:.8rem;color:var(--muted);white-space:nowrap">${label}</td><td>${v1||'–'}</td><td>${v2||'–'}</td></tr>`;
+  const tempRange=p=>`${p.tempMin??'?'}° / ${p.tempMax??'?'}°C`;
+  out.innerHTML=`<table class="ut-table" style="width:100%">
+    <thead><tr><th style="width:25%">Egenskap</th><th>${p1.name}</th><th>${p2.name}</th></tr></thead>
+    <tbody>
+      ${row('Kategori',p1.cat,p2.cat)}
+      ${row('Temperatur',tempRange(p1),tempRange(p2))}
+      ${row('Snøtype',Array.isArray(p1.snow)?p1.snow.join(', '):(p1.snow||p1.use||''),Array.isArray(p2.snow)?p2.snow.join(', '):(p2.snow||p2.use||''))}
+      ${row('Beskrivelse',p1.desc,p2.desc)}
+      ${row('Pålegging',p1.paaleg||p1.method,p2.paaleg||p2.method)}
+      ${row('Avtagning/børsting',p1.avtagning,p2.avtagning)}
+      ${row('Tips',p1.tip,p2.tip)}
+      ${row('Pris',p1.price,p2.price)}
+    </tbody>
+  </table>`;
+}
+
+/* ==================== STRUKTURKALKULATOR ==================== */
+function beregnStruktur(){
+  const temp=parseFloat(document.getElementById('strTemp')?.value);
+  const snow=document.getElementById('strSnow')?.value;
+  const stilart=document.getElementById('strStilar')?.value||'skoyting';
+  const out=document.getElementById('strResult');if(!out)return;
+  if(isNaN(temp)||!snow){out.innerHTML='<p style="color:var(--muted)">Fyll inn temperatur og snøtype.</p>';return;}
+
+  // BSK-slip anbefalinger basert på bull-ski-kajakk.no – Terje Fardal / Aleksander Bøttger
+  // Skøyting/staking: BSK5 kald tørr, BSK6 allsidig, BSK7 grov/vått, BSK8Fin ekstremt vått
+  // Klassisk: BSK6 kald tørr, BSK7 allsidig, BSK8 grov/vått
+  let slip,slipDesc,rill,rilInfo,brush,jernTemp,info,color,badge;
+
+  const isKlassisk=(stilart==='klassisk');
+  const isVaat=(snow==='grov_vat'||snow==='slush')||temp>2;
+  const isGrovNullpunkt=(snow==='grov_vat'||snow==='grovkornet')&&temp>=-3&&temp<=0;
+
+  if(snow==='is'){
+    slip='BSK 5 (skøyting) / BSK 6 (klassisk)';
+    slipDesc='Glatt / minimal struktur';
+    color='#1565c0';badge='Svært kaldt/is';
+    brush='Stålbørste (lett) → Kobber → Nylon';jernTemp='160°C';
+    rill='Ingen rill – glatt is trenger ikke drenering';rilInfo='';
+    info='Is eller pakket isunderlag krever minimal struktur. Glatt overflate = lavest friksjon.';
+  } else if(snow==='kunstsno'){
+    slip=isKlassisk?'BSK 6–7':'BSK 6';
+    slipDesc='Medium-fin struktur';
+    color='#6a1b9a';badge='Kunstsnø';
+    brush='Stålbørste → Hestehår → Nylon';jernTemp='175–195°C';
+    rill='Red Creek 2 mm valse (valgfritt)';
+    rilInfo='Kunstsnø er hard og slitsom. Rill kan hjelpe, men vær forsiktig med for aggressiv rill.';
+    info='Kunstsnø er finkornet og slitsomt på sålen. BSK 6 gir god allsidighet. Kunstsnø har også mye vann, men er finkornet – medium-fin er riktig.';
+  } else if(snow==='slush'||temp>4){
+    slip=isKlassisk?'BSK 8':'BSK 7 eller BSK 8Fin';
+    slipDesc='Grov struktur – maksimal drenering';
+    color='#b71c1c';badge='Ekstremt vått / sørpe';
+    brush='Hestehår → Stål (skjærende) → Nylon';jernTemp='205–220°C';
+    rill='Swix 2U skjærende rill etter all gliding – over hele skien';
+    rilInfo='2U skjærer kutt i sålen og kan kun fjernes ved ny slip. Kun for dedikerte vårski. Legg rillen ETTER alt gliderarbeid for maksimal drenering.';
+    info=isKlassisk
+      ?'Ekstreme vårforhold. BSK 8 gir maksimal drenering. Ski med transparent/varm såle responderer særlig godt.'
+      :'Sørpe eller ekstremt vått. BSK 7 eller BSK 8Fin anbefales. BSK 8 kun for utøvere med flere par og >80 kg. Bruk skjærende Swix 2U rill.';
+  } else if(isGrovNullpunkt||(snow==='grov_vat'&&temp>=-5&&temp<=2)||(snow==='grovkornet'&&temp>=-5&&temp<=2)){
+    slip=isKlassisk?'BSK 7–8':'BSK 7';
+    slipDesc='Grov struktur – grovkornet/vått nær null';
+    color='#c62828';badge='Grovkornet / vått nær null';
+    brush='Hestehår → Stål → Nylon';jernTemp='195–210°C';
+    rill='Swix 2U (skjærende) eller Red Creek 2 mm valse';
+    rilInfo='BSK 7 + 2U er dokumentert svært effektivt i slike forhold (f.eks. Holmenkollmarsjen 2025 → 2. og 4. plass). Legg rillen ETTER alt gliderarbeid.';
+    info=isKlassisk
+      ?'Grovkornet snø eller vått nær null. BSK 7 allsidig, BSK 8 for ekstra løft i varme ski.'
+      :'BSK 7 er perfekt her – grovkornet snø nær null og vått oppover dagen (typisk Marcialonga eller stadionrenn). Rill forsterker effekten betraktelig.';
+  } else if(temp<=-8&&(snow==='nysnø'||snow==='grovkornet')){
+    slip=isKlassisk?'BSK 6':'BSK 5';
+    slipDesc='Fin struktur – kald tørr snø';
+    color='#1565c0';badge='Svært kaldt';
+    brush='Stålbørste (finstål) → Kobber → Nylon';jernTemp='160°C';
+    rill=isKlassisk?'Ingen eller Red Creek 1 mm valse':'Red Creek 1 mm valse (valgfritt)';
+    rilInfo='I svært kaldt vær er snøen tørr og det dannes lite vannfilm. Rill kan hjelpe litt, men er ikke kritisk.';
+    info=isKlassisk
+      ?'Kald og tørr nysnø. BSK 6 er den fineste slipen for klassisk – gir lett og presis ski. Typisk høyfjell med blå/grønn festevoks.'
+      :'Svært kaldt og tørt. BSK 5 er den kaldeste racing-slipen. Typisk desember-januar på Østlandet/Innlandet. Brukt med suksess i Norgescup og Birkebeinerrennet (skøyting 2024).';
+  } else if(temp<=-3){
+    slip=isKlassisk?'BSK 6–7':'BSK 6';
+    slipDesc='Fin-medium struktur – kaldt';
+    color='#1976d2';badge='Kaldt';
+    brush='Stålbørste → Hestehår → Nylon';jernTemp='165–185°C';
+    rill='Red Creek 1–2 mm valse';
+    rilInfo='Valserill tilpasser slipens bruksområde og gir bedre ytelse enn uten rill. BSK-slipene er designet for å fungere svært godt med rill.';
+    info=isKlassisk
+      ?'Kaldt vær. BSK 6 for tørr/kald snø – fineste klassisk-slip. BSK 7 om snøen er litt eldre og mer omdannet.'
+      :'BSK 6 er bestselgeren – allsidig fra -10°C (gammel grov snø) til noen plussgrader (fin nysnø). Eneste par skøyte-/stakeski? Velg BSK 6.';
+  } else if(temp<=0){
+    slip=isKlassisk?'BSK 7':'BSK 6–7';
+    slipDesc='Medium struktur – rundt nullpunktet';
+    color='#2e7d32';badge='Nullpunkt';
+    brush='Stålbørste → Hestehår → Nylon';jernTemp='180–200°C';
+    rill='Red Creek 2 mm valse (anbefalt)';
+    rilInfo='Rill nesten alltid lønnsomt rundt nullpunktet. Legg normalt etter gliding og børsting. Ønsker du dempet effekt: legg rillen FØR siste lag glider.';
+    info=isKlassisk
+      ?'BSK 7 er den mest brukte og mest solgte klassisk-slipen. Fungerer ned til -10°C i gammel grov snø og opp til et par plussgrader i fersk finkornet snø. Om du kun har ett par klassiskski – velg BSK 7.'
+      :'Nær null med gammel/omdannet snø: BSK 7 kan gi fordel over BSK 6. I fersk nysnø nær null: hold deg til BSK 6. Rill gir tydelig løft i dette temperaturvinduet.';
+  } else {
+    slip=isKlassisk?'BSK 7–8':'BSK 6–7';
+    slipDesc='Medium-grov struktur – milde plussgrader';
+    color='#e65100';badge='Mildt / plussgrader';
+    brush='Hestehår → Stål → Nylon';jernTemp='195–210°C';
+    rill='Red Creek 2 mm valse eller Swix 2U';
+    rilInfo='Rill er svært viktig i mildt vær for å transportere vann. Swix 2U skjærende rill gir tydelig fordel på dedikerte vår-ski.';
+    info=isKlassisk
+      ?'Milde plussgrader. BSK 7 er trygt valg, BSK 8 for ekstra løft på ski med varm/transparent såle.'
+      :'Milde plussgrader med fuktig snø. BSK 7 er rett valg. BSK 8Fin ved ekstremt våte forhold – særlig effektivt på transparent såle.';
+  }
+
+  out.innerHTML=`
+    <div style="background:${color}18;border:2px solid ${color}44;border-radius:14px;padding:16px 18px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="background:${color};color:#fff;border-radius:20px;padding:2px 10px;font-size:.7rem;font-weight:800;text-transform:uppercase">${badge}</span>
+      </div>
+      <div style="font-size:1.3rem;font-weight:800;color:${color}">${slip}</div>
+      <div style="font-size:.93rem;font-weight:600;color:${color};margin-top:2px">${slipDesc}</div>
+      <div style="font-size:.84rem;margin-top:8px;color:#444;line-height:1.6">${info}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.84rem;margin-bottom:10px">
+      <div style="background:var(--bg);border-radius:10px;padding:11px 13px">
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Smørejern-temp</div>
+        <div style="font-weight:700">${jernTemp}</div>
+      </div>
+      <div style="background:var(--bg);border-radius:10px;padding:11px 13px">
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Børsing (rekkefølge)</div>
+        <div style="font-weight:700">${brush}</div>
+      </div>
+    </div>
+    <div style="background:#fff9e6;border:1.5px solid #f5c842;border-radius:10px;padding:12px 14px;font-size:.83rem">
+      <div style="font-weight:700;color:#b8860b;margin-bottom:4px">🏗️ Rill-anbefaling</div>
+      <div style="font-weight:600;margin-bottom:3px">${rill}</div>
+      ${rilInfo ? '<div style="color:#555;line-height:1.55;margin-top:4px">'+rilInfo+'</div>' : ''}
+    </div>`;
+}
+
+/* ==================== VEDLIKEHOLDSPLAN ==================== */
+function getSkier(){return _getUT('skiPairs');}
+function saveSkier(arr){_saveUT('skiPairs',arr);}
+function getVedl(){try{return JSON.parse(localStorage.getItem('vedlikehold')||'{}')}catch(e){return{};}}
+function saveVedl(o){localStorage.setItem('vedlikehold',JSON.stringify(o));}
+function addSki(){
+  const n=document.getElementById('vSkiNavn')?.value.trim();
+  const l=document.getElementById('vSkiLengde')?.value.trim();
+  if(!n){alert('Fyll inn skianavn.');return;}
+  const arr=getSkier();
+  arr.push({id:_uid(),navn:n,lengde:l});
+  saveSkier(arr);
+  document.getElementById('vSkiNavn').value='';
+  document.getElementById('vSkiLengde').value='';
+  renderVedlikehold();
+}
+function deleteSki(id){
+  if(!confirm('Slette dette skiparet?'))return;
+  saveSkier(getSkier().filter(s=>s.id!==id));
+  const v=getVedl();delete v[id];saveVedl(v);
+  renderVedlikehold();
+}
+function setVedl(skiId,type){
+  const v=getVedl();
+  if(!v[skiId])v[skiId]={};
+  v[skiId][type]=new Date().toISOString().split('T')[0];
+  saveVedl(v);renderVedlikehold();
+}
+function renderVedlikehold(){
+  const skier=getSkier();
+  const v=getVedl();
+  const out=document.getElementById('vBody');if(!out)return;
+  document.getElementById('vCount').textContent=skier.length+' skipar registrert';
+  if(!skier.length){out.innerHTML='<div class="ut-empty">Ingen ski registrert ennå. Legg til et skipar ovenfor.</div>';return;}
+  const daysSince=d=>{if(!d)return null;const diff=(new Date()-new Date(d))/86400000;return Math.round(diff);};
+  const chip=(d,threshYellow,threshRed,label)=>{
+    const days=daysSince(d);
+    if(days===null)return `<span style="background:#eee;color:#888;border-radius:6px;padding:3px 8px;font-size:.75rem">Ikke registrert</span>`;
+    const col=days>threshRed?'#c62828':days>threshYellow?'#e65100':'#2e7d32';
+    const bg=days>threshRed?'#ffebee':days>threshYellow?'#fff3e0':'#e8f5e9';
+    return `<span style="background:${bg};color:${col};border-radius:6px;padding:3px 8px;font-size:.75rem;font-weight:700">${days===0?'I dag':days+' d siden'}</span>`;
+  };
+  out.innerHTML=skier.map(s=>{
+    const sv=v[s.id]||{};
+    return `<div style="background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div style="font-weight:700;font-size:.95rem">${s.navn}</div>
+          ${s.lengde?`<div style="font-size:.78rem;color:var(--muted)">${s.lengde} cm</div>`:''}
+        </div>
+        <button class="ut-del" onclick="deleteSki('${s.id}')" title="Slett ski">🗑️</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px">
+        ${[['vasket','🧹 Vasket',14,30],['mettet','💧 Mettet/grunnpreppet',90,365],['slipt','🔧 Slipt',180,730],['polert','✨ Polert',30,90]].map(([type,label,y,r])=>`
+        <div style="background:var(--bg);border-radius:9px;padding:9px 11px">
+          <div style="font-size:.73rem;font-weight:700;color:var(--muted);margin-bottom:4px">${label}</div>
+          <div style="margin-bottom:6px">${chip(sv[type],y,r,label)}</div>
+          <div style="font-size:.73rem;color:var(--muted);margin-bottom:4px">${sv[type]||'–'}</div>
+          <button onclick="setVedl('${s.id}','${type}')" style="background:var(--blue);color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:.74rem;font-weight:700;cursor:pointer">✅ I dag</button>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== DEL TIPS ==================== */
+function genererDelTekst(){
+  const temp=document.getElementById('bullTemp')?.value;
+  const snow=document.getElementById('bullSnow')?.value;
+  const hum=document.getElementById('bullMoisture')?.value;
+  const sted=document.getElementById('locSearch')?.value||'';
+  const snowLbl2={'nysnø':'Nysnø','grovkornet':'Grovkornet/omdannet','grov_vat':'Grov/våt',
+    'kunstsno':'Kunstsnø','kompakt_vat':'Kompakt/våt','slush':'Slush','':(snow||'Ukjent')};
+  let tekst=`🎿 Smøretips – ${new Date().toLocaleDateString('no-NO',{day:'numeric',month:'long',year:'numeric'})}\n`;
+  if(sted)tekst+=`📍 Sted: ${sted}\n`;
+  if(temp!==undefined&&temp!=='')tekst+=`🌡️ Temperatur: ${parseFloat(temp)>0?'+':''}${temp}°C\n`;
+  if(snow)tekst+=`❄️ Snøtype: ${snowLbl2[snow]||snow}\n`;
+  if(hum)tekst+=`💧 Fuktighet: ${hum}%\n`;
+  // Top recommendations from bull
+  if(typeof findBullRecs==='function'&&temp!==''){
+    try{
+      findBullRecs();
+      const cards=document.querySelectorAll('#bullRecBox .product-name');
+      if(cards.length){
+        tekst+='\n🏆 Bull-anbefalinger:\n';
+        cards.forEach((c,i)=>{if(i<3)tekst+=`  ${i+1}. ${c.textContent.trim()}\n`;});
+      }
+    }catch(e){}
+  }
+  tekst+='\n📱 Generert av Smøreassistenten';
+  return tekst;
+}
+function oppdaterDelPreview(){
+  const el=document.getElementById('delPreview');
+  if(el)el.textContent=genererDelTekst();
+}
+async function delTipsDel(){
+  const tekst=genererDelTekst();
+  if(navigator.share){
+    try{await navigator.share({title:'Smøretips',text:tekst});return;}catch(e){}
+  }
+  navigator.clipboard.writeText(tekst).then(()=>alert('✅ Kopiert til utklippstavlen!')).catch(()=>{
+    document.getElementById('delPreview').select?.();
+    document.execCommand('copy');
+    alert('✅ Kopiert!');
+  });
+}
+function kopierDelTips(){
+  const tekst=genererDelTekst();
+  navigator.clipboard.writeText(tekst).then(()=>{
+    const b=document.getElementById('kopierBtn');
+    if(b){b.textContent='✅ Kopiert!';setTimeout(()=>{b.textContent='📋 Kopier tekst';},2000);}
+  }).catch(()=>alert('Merk teksten og kopier manuelt.'));
+}
+
 </script>
 
 <!-- ===== PRODUKTER TAB ===== -->
 <div id="produkter" class="tab">
 <div class="card" style="padding:12px 16px">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-    <h2 style="margin-bottom:0">📦 Produktoversikt</h2>
-    <div style="display:flex;gap:6px">
-      <button onclick="filterProds('all')" id="pf-all" style="background:var(--blue);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Alle</button>
-      <button onclick="filterProds('glid')" id="pf-glid" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Glid</button>
-      <button onclick="filterProds('feste')" id="pf-feste" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Feste</button>
+  <h2 style="margin-bottom:10px">📦 Produktoversikt</h2>
+
+  <!-- Type-filter -->
+  <div style="margin-bottom:8px">
+    <div style="font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Type</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button id="pf-all" onclick="setFilter('type','all')" style="background:var(--blue);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">Alle</button>
+      <button id="pf-glid" onclick="setFilter('type','glid')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">⛷️ Gliding</button>
+      <button id="pf-feste" onclick="setFilter('type','feste')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer">🎿 Festesmøring</button>
     </div>
   </div>
-  <div style="font-size:.78rem;color:var(--muted);margin-top:4px">Klikk på et produkt for detaljer, pris og lenke til Bull</div>
+
+  <!-- Snøtype-filter -->
+  <div style="margin-bottom:8px">
+    <div style="font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Snøtype</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="pf-snow" data-val="all" onclick="setFilter('snow','all')" style="background:#1565c0;color:#fff;border:1.5px solid #1565c044;border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Alle</button>
+      <button class="pf-snow" data-val="nysnø" onclick="setFilter('snow','nysnø')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">❄️ Nysnø</button>
+      <button class="pf-snow" data-val="grovkornet" onclick="setFilter('snow','grovkornet')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🏔️ Omdannet</button>
+      <button class="pf-snow" data-val="grov_vat" onclick="setFilter('snow','grov_vat')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">💧 Grov/Vått</button>
+      <button class="pf-snow" data-val="kunstsno" onclick="setFilter('snow','kunstsno')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🏭 Kunstsnø</button>
+      <button class="pf-snow" data-val="is" onclick="setFilter('snow','is')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🧊 Is</button>
+    </div>
+  </div>
+
+  <!-- Produsent-filter -->
+  <div style="margin-bottom:6px">
+    <div style="font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Produsent</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="pf-brand" data-val="all" onclick="setFilter('brand','all')" style="background:#333;color:#fff;border:1.5px solid #33344;border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Alle</button>
+      <button class="pf-brand" data-val="Swix" onclick="setFilter('brand','Swix')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Swix</button>
+      <button class="pf-brand" data-val="Toko" onclick="setFilter('brand','Toko')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Toko</button>
+      <button class="pf-brand" data-val="HWK" onclick="setFilter('brand','HWK')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">HWK</button>
+      <button class="pf-brand" data-val="Skigo" onclick="setFilter('brand','Skigo')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">SkiGo</button>
+      <button class="pf-brand" data-val="Rex" onclick="setFilter('brand','Rex')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Rex</button>
+      <button class="pf-brand" data-val="Vauhti" onclick="setFilter('brand','Vauhti')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Vauhti</button>
+      <button class="pf-brand" data-val="Star" onclick="setFilter('brand','Star')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Star</button>
+      <button class="pf-brand" data-val="Rode" onclick="setFilter('brand','Rode')" style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Rode</button>
+    </div>
+  </div>
+  <div style="font-size:.74rem;color:var(--muted);margin-top:6px">Klikk på et produkt for detaljer og lenke til Bull</div>
+</div>
+
+
+<!-- Sammenlign – innbygd i Produkter -->
+<div class="card" style="margin-top:0;margin-bottom:0;border-radius:0;border-top:1px solid var(--border)">
+  <h3 style="margin-bottom:8px;font-size:.95rem">⚖️ Sammenlign to produkter</h3>
+  <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end">
+    <div class="field" style="margin-bottom:0">
+      <label>Produkt 1</label>
+      <select id="samProd1" onchange="doSammenlign()" style="width:100%"></select>
+    </div>
+    <div style="font-size:1.3rem;padding-bottom:8px;color:var(--muted)">vs</div>
+    <div class="field" style="margin-bottom:0">
+      <label>Produkt 2</label>
+      <select id="samProd2" onchange="doSammenlign()" style="width:100%"></select>
+    </div>
+  </div>
+  <div id="samResult" style="margin-top:12px"><p style="color:var(--muted);font-size:.88rem">Velg to produkter for å starte sammenligningen.</p></div>
 </div>
 <div id="prodList"></div>
 
@@ -1429,139 +1931,9 @@ function importTests(type,input){
 </div>
 </div>
 
-<!-- ===== EGNE GLIDTESTER TAB ===== -->
-<div id="egneGlid" class="tab">
-<div class="card" style="margin-bottom:14px">
-  <h2 style="margin-bottom:4px">🔬 Egne glidtester</h2>
-  <p class="section-note" style="margin-bottom:14px">Registrer dine egne glidtester. Lagres i nettleseren – eksporter til CSV eller JSON for sikkerhetskopiering.</p>
-  <div class="utest-form">
-    <div style="font-size:.82rem;font-weight:700;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px">➕ Legg til test</div>
-    <div class="utest-grid">
-      <label>Dato<input type="date" id="egDato"></label>
-      <label>Sted<input type="text" id="egSted" placeholder="F.eks. Bymarka"></label>
-      <label>Lufttemp (°C)<input type="number" id="egTemp" step="0.5" placeholder="-5"></label>
-      <label>Fuktighet (%)<input type="number" id="egFukt" min="0" max="100" placeholder="75"></label>
-      <label>Snøtype<select id="egSnow">
-        <option value="">Velg…</option>
-        <option>nysnø</option><option>gammelsnø</option><option>kram snø</option>
-        <option>grov/våt snø</option><option>is</option><option>kunstsnø</option>
-      </select></label>
-      <label>Vær<select id="egVaer">
-        <option value="">Velg…</option>
-        <option>klarvær</option><option>lett skyet</option><option>overskyet</option>
-        <option>snøvær</option><option>regn</option><option>tåke</option>
-      </select></label>
-      <label>Score<select id="egPlass">
-        <option value="">–</option>
-        <option>⭐⭐⭐ Perfekt</option>
-        <option>⭐⭐ Meget god</option>
-        <option>⭐ God</option>
-        <option>Middels</option>
-        <option>Dårlig</option>
-        <option>Helt elendig</option>
-      </select></label>
-      <label>Produkt<input type="text" id="egProdukt" placeholder="F.eks. Swix LF7"></label>
-      <label>Type<select id="egType">
-        <option value="">Velg…</option>
-        <option>Pulver</option><option>Liquid</option><option>Glider</option>
-        <option>Glider+Liquid</option><option>Pulver+Liquid</option>
-        <option>Glider+Pulver</option><option>Base</option><option>Annet</option>
-      </select></label>
-      <label>Base (underlags-produkt)<input type="text" id="egBase" placeholder="F.eks. Swix PS6"></label>
-      <label>Pålegging<input type="text" id="egPaaleg" placeholder="F.eks. Cork inn, 1 lag"></label>
-      <label>Avtagning<input type="text" id="egAvtag" placeholder="F.eks. Stålbørste + nylon rotor"></label>
-      <label class="span2">Kommentar<input type="text" id="egKomm" placeholder="Notater, observasjoner, resultat…"></label>
-    </div>
-    <div class="utest-actions">
-      <button class="btn-ut-add" onclick="saveEgneGlid()">💾 Lagre test</button>
-      <button class="btn-ut-sec" onclick="exportTests('glid')">⬇️ Eksporter CSV</button>
-      <button class="btn-ut-sec" onclick="exportTestsJSON('glid')">⬇️ Eksporter JSON</button>
-      <label class="btn-ut-sec" style="cursor:pointer;margin:0">⬆️ Importer JSON<input type="file" accept=".json" style="display:none" onchange="importTests('glid',this)"></label>
-    </div>
-  </div>
-</div>
-<div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-    <span id="egGlidCount" class="ut-count"></span>
-    <input type="text" id="egGlidSearch" class="ut-search" placeholder="Søk produkt, sted, snøtype…" oninput="renderEgneGlid()">
-  </div>
-  <div class="ut-table-wrap">
-    <table class="ut-table">
-      <thead><tr>
-        <th>Dato</th><th>Sted</th><th>Temp</th><th>Fukt%</th><th>Snøtype</th><th>Vær</th>
-        <th>Score</th><th>Base</th><th>Produkt</th><th>Type</th><th>Pålegging</th><th>Avtagning</th><th>Kommentar</th><th></th>
-      </tr></thead>
-      <tbody id="egGlidBody"></tbody>
-    </table>
-  </div>
-</div>
-</div>
 
-<!-- ===== EGNE FESTETESTER TAB ===== -->
-<div id="egneFeste" class="tab">
-<div class="card" style="margin-bottom:14px">
-  <h2 style="margin-bottom:4px">📝 Egne festetester</h2>
-  <p class="section-note" style="margin-bottom:14px">Registrer dine egne festesmøringstester. Lagres i nettleseren – eksporter for sikkerhetskopiering.</p>
-  <div class="utest-form">
-    <div style="font-size:.82rem;font-weight:700;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px">➕ Legg til test</div>
-    <div class="utest-grid">
-      <label>Dato<input type="date" id="efDato"></label>
-      <label>Sted<input type="text" id="efSted" placeholder="F.eks. Bymarka"></label>
-      <label>Lufttemp (°C)<input type="number" id="efTempLuft" step="0.5" placeholder="-2"></label>
-      <label>Snøtemp (°C)<input type="number" id="efTempSno" step="0.5" placeholder="-3"></label>
-      <label>Fuktighet (%)<input type="number" id="efFukt" min="0" max="100" placeholder="70"></label>
-      <label>Snøtype<select id="efSnow">
-        <option value="">Velg…</option>
-        <option>nysnø</option><option>gammelsnø</option><option>kram snø</option>
-        <option>grov/våt snø</option><option>is</option><option>kunstsnø</option>
-      </select></label>
-      <label>Vær<select id="efVaer">
-        <option value="">Velg…</option>
-        <option>klarvær</option><option>lett skyet</option><option>overskyet</option>
-        <option>snøvær</option><option>regn</option><option>tåke</option>
-      </select></label>
-      <label>Produkt / smøring<input type="text" id="efProdukt" placeholder="F.eks. Swix V40 + KB20C"></label>
-      <label>Soner<input type="text" id="efSoner" placeholder="F.eks. 45 cm festesone"></label>
-      <label>Feste (adhesjon)<select id="efFeste">
-        <option value="">–</option>
-        <option>1 – Ingen feste</option><option>2 – Dårlig</option>
-        <option>3 – Greit</option><option>4 – Godt</option><option>5 – Perfekt</option>
-      </select></label>
-      <label>Glid-tap<select id="efGlid">
-        <option value="">–</option>
-        <option>Lite tap</option><option>Noe tap</option><option>Mye tap</option>
-      </select></label>
-      <label>Holdbarhet<select id="efHold">
-        <option value="">–</option>
-        <option>Dårlig</option><option>OK</option><option>God</option><option>Svært god</option>
-      </select></label>
-      <label class="span2">Kommentar<input type="text" id="efKomm" placeholder="Notater, observasjoner, endringer underveis…"></label>
-    </div>
-    <div class="utest-actions">
-      <button class="btn-ut-add" onclick="saveEgneFeste()">💾 Lagre test</button>
-      <button class="btn-ut-sec" onclick="exportTests('feste')">⬇️ Eksporter CSV</button>
-      <button class="btn-ut-sec" onclick="exportTestsJSON('feste')">⬇️ Eksporter JSON</button>
-      <label class="btn-ut-sec" style="cursor:pointer;margin:0">⬆️ Importer JSON<input type="file" accept=".json" style="display:none" onchange="importTests('feste',this)"></label>
-    </div>
-  </div>
-</div>
-<div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-    <span id="efCount" class="ut-count"></span>
-    <input type="text" id="efSearch" class="ut-search" placeholder="Søk produkt, sted, snøtype…" oninput="renderEgneFeste()">
-  </div>
-  <div class="ut-table-wrap">
-    <table class="ut-table">
-      <thead><tr>
-        <th>Dato</th><th>Sted</th><th>Luftt.</th><th>Snøt.</th><th>Fukt%</th>
-        <th>Snøtype</th><th>Vær</th><th>Produkt</th><th>Soner</th>
-        <th>Feste</th><th>Glid-tap</th><th>Holdbarhet</th><th>Kommentar</th><th></th>
-      </tr></thead>
-      <tbody id="efBody"></tbody>
-    </table>
-  </div>
-</div>
-</div>
+
+
 
 <!-- ===== INFO MODAL ===== -->
 <div id="infoModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5)" onclick="if(event.target===this)closeInfo()">
@@ -1571,7 +1943,7 @@ function importTests(type,input){
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div>
           <div style="font-size:1.15rem;font-weight:800;margin-bottom:3px">ℹ️ Om Smøreassistenten</div>
-          <div style="font-size:.8rem;opacity:.8">Glidsmøring · Festesmøring · Egne tester</div>
+          <div style="font-size:.8rem;opacity:.8">Glidsmøring · Festesmøring · BSK-struktur · Logg</div>
         </div>
         <button onclick="closeInfo()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">✕</button>
       </div>
@@ -1581,11 +1953,10 @@ function importTests(type,input){
 
       <p style="font-size:.88rem;line-height:1.65;color:#444;margin:0 0 18px">
         Smøreassistenten hjelper deg å velge riktig glidsmøring og festesmøring basert på daglige
-        snø- og værforhold. Du kan hente værmeldingen automatisk fra yr.no, og siden beregner
-        anbefalinger fra to uavhengige datakilder.
+        snø- og værforhold. Hent værmeldingen automatisk fra yr.no, og siden beregner anbefalinger
+        fra to uavhengige datakilder. All data lagres lokalt i nettleseren – ingen konto eller internett nødvendig for loggføring.
       </p>
 
-      <!-- Fane-oversikt -->
       <div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1a5fa8;margin-bottom:10px">Faner og funksjoner</div>
 
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -1593,11 +1964,11 @@ function importTests(type,input){
         <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
           <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">⛷️ Gliding</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
-            Velg sted og hent vær automatisk, eller fyll inn temperatur, snøtype og fuktighet manuelt.
-            Siden beregner og viser anbefalinger fra to kilder side om side:
-            <br>• <strong>Bull-anbefalinger</strong> – basert på produktguiden fra Bull Superski (artikkel)
-            <br>• <strong>Glidtestdata</strong> – basert på 31 reelle testdager fra Jonas Hylens Glidprosjekt
-            <br>Begge beregner prosentvis treff og sorterer produktene etter beste samsvar.
+            Velg sted fra listen eller søk – vær hentes automatisk. Fyll inn temperatur, snøtype og fuktighet.
+            Siden beregner anbefalinger fra to kilder side om side:<br>
+            • <strong>Bull-anbefalinger</strong> – basert på produktguiden fra Bull Superski<br>
+            • <strong>Glidtestdata</strong> – basert på 31 reelle testdager fra Glidprosjektet til Jonas Hylen<br>
+            Begge beregner prosentvis treff og sorterer produktene etter beste samsvar. Time-for-time værvarsling vises under.
           </div>
         </div>
 
@@ -1605,7 +1976,7 @@ function importTests(type,input){
           <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🎿 Festesmøring</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
             Anbefaler riktig klister eller tørrvoks basert på lufttemperatur og snøtype.
-            Viser fremgangsmåte for pålegging og tips til smøresoner.
+            Viser fremgangsmåte for pålegging, smøresoner og time-for-time värvarsling.
           </div>
         </div>
 
@@ -1613,60 +1984,93 @@ function importTests(type,input){
           <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📊 Glidprosjekt</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
             Komplett tabell over alle 31 testdager fra Glidprosjektet (2023–2026).
-            Filtrerbar på snøtype og år, og sorterbar på alle kolonner. Inneholder plassering,
+            Filtrerbar på snøtype og år, sorterbar på alle kolonner. Inneholder plassering,
             produkt, type, påleggings- og avtagningsmetode for hvert produkt i hver test.
           </div>
         </div>
 
         <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
-          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🏁 Renntips</div>
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🌤️ Granåsen nå</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
-            Smøretips og produktanbefalinger spesifikt rettet mot Holmenkollmarsjen og andre
-            langrennsrenn. Generelle råd om strategi og produktvalg for konkurransesituasjoner.
-          </div>
-        </div>
-
-        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
-          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🌤️ Granåsen</div>
-          <div style="font-size:.82rem;color:#444;line-height:1.6">
-            Live værinformasjon fra Granåsen skistadion i Trondheim, hentet direkte fra
-            met.no sitt API. Viser temperatur, nedbør og vindforhold.
+            Live værinformasjon fra Granåsen skistadion i Trondheim, hentet fra met.no sitt API.
+            Viser temperatur, nedbør og vindforhold akkurat nå.
           </div>
         </div>
 
         <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
           <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📦 Produkter</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
-            Komplett produktoversikt over alle kjente glide- og festeprodukter i databasen.
-            Klikk på et produkt for å se temperaturspenn, bruksområde, påleggingsmetode,
-            pris og direktelenke til Bull Superski.
+            Komplett produktoversikt med tre filterrekker: <strong>Type</strong> (gliding/feste),
+            <strong>Snøtype</strong> (nysnø, omdannet, grov/vått, kunstsnø, is) og
+            <strong>Produsent</strong> (Swix, Toko, HWK, SkiGo, Rex, Vauhti, Star, Rode).
+            Hvert produkt viser temperaturspenn og snøtype-chips. Klikk for detaljer, pålegging og lenke til Bull.
+            Øverst: sammenlign to produkter side om side.
           </div>
         </div>
 
-        <div style="background:#e8f0fb;border:1.5px solid #c5d8f2;border-radius:12px;padding:13px 15px">
-          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🔬 Egne glidtester</div>
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🏁 Renntips</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
-            Registrer dine egne glidtester med dato, sted, produkt, plassering og fremgangsmåte.
-            Data lagres i nettleseren (localStorage) og forsvinner ikke ved sideoppdatering.
-            Eksporter til CSV eller JSON for sikkerhetskopiering, og importer tilbake om du bytter enhet.
+            Smøretips og produktanbefalinger spesifikt rettet mot Holmenkollmarsjen og andre langrennsrenn.
+            Generelle råd om strategi og produktvalg for konkurransesituasjoner.
           </div>
         </div>
 
-        <div style="background:#e8f0fb;border:1.5px solid #c5d8f2;border-radius:12px;padding:13px 15px">
-          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📝 Egne festetester</div>
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">💬 Generelle råd</div>
           <div style="font-size:.82rem;color:#444;line-height:1.6">
-            Samme konsept som Egne glidtester, men tilpasset festesmøring med felt for
-            lufttemp, snøtemp, smøresoner, adhesjon (1–5), glid-tap og holdbarhet.
+            Strukturert sammendrag av råd fra maildialog med Jonas Hylen hos Bull Superski.
+            Dekker blant annet bruk av liquid, pulver, ullblokk, valg mellom Bull-produkter og tips for ulike snøtyper.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📔 Smørelogg</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Loggfør egne smøreøkter med dato, sted, vær, produkt, score og kommentar – for både gliding og feste.
+            Data lagres i nettleseren og eksporteres til CSV eller JSON for sikkerhetskopiering.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🏗️ Struktur</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Kalkulator for BSK-slipeanbefaling basert på stilart (skøyting/klassisk), temperatur og snøtype.
+            Viser anbefalt BSK-nummer (5–8), riltype (Red Creek / Swix 2U), børserekkefølge og jerntemperatur –
+            basert på data fra Terje Fardal og Aleksander Bøttger hos Bull.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">🔧 Vedlikehold</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Hold oversikt over skiparene dine og når de sist ble vasket, mettet, slipt og polert.
+            Fargekodet status: grønn (OK) · gul (snart på tide) · rød (forfalt).
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📤 Del tips</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Generer en tekstoppsummering av dagens smøring (sted, temp, snøtype, anbefalinger)
+            og del via enhetens innebygde delefunksjon (Messenger, SMS, e-post osv.) eller kopier teksten.
+          </div>
+        </div>
+
+        <div style="background:#f4f6fa;border-radius:12px;padding:13px 15px">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">📲 Installer</div>
+          <div style="font-size:.82rem;color:#444;line-height:1.6">
+            Installer Smøreassistenten som en app på iPhone, iPad eller Android – ingen App Store nødvendig.
+            Fungerer som en PWA (Progressive Web App) og kan brukes offline.
           </div>
         </div>
 
       </div>
 
-      <!-- Datakilder -->
       <div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1a5fa8;margin:18px 0 10px">Datakilder</div>
       <div style="font-size:.82rem;color:#555;line-height:1.65;background:#f4f6fa;border-radius:10px;padding:12px 14px">
         Glidprosjekt-data er hentet fra <a href="https://bull-ski-kajakk.no/blogg/ekspertise-innsikt/glidprosjekt" target="_blank" style="color:#1a5fa8;font-weight:600">Bull Superski sitt Glidprosjekt</a> ved Jonas Hylen.
-        Bull-anbefalingene er basert på produktguiden fra Bull Superski.
+        Bull-anbefalingene og BSK-strukturdata er basert på artikler fra <a href="https://bull-ski-kajakk.no" target="_blank" style="color:#1a5fa8;font-weight:600">bull-ski-kajakk.no</a>.
         Værmeldinger hentes fra <a href="https://api.met.no" target="_blank" style="color:#1a5fa8;font-weight:600">Meteorologisk institutts API (met.no)</a>.
         Stedsøk bruker <a href="https://nominatim.openstreetmap.org" target="_blank" style="color:#1a5fa8;font-weight:600">Nominatim / OpenStreetMap</a>.
       </div>
@@ -1833,6 +2237,199 @@ function importTests(type,input){
 
 </div>
 
+
+<!-- ===== SMØRELOGG TAB ===== -->
+<div id="smorelogg" class="tab" style="max-width:none">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">📔 Smørelogg – sesonglogg</h2>
+  <p class="section-note">Dagbok over smøring gjennom sesongen. Lagres i nettleseren.</p>
+  <div class="utest-form">
+    <div style="font-size:.82rem;font-weight:700;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px">➕ Ny loggføring</div>
+    <div class="utest-grid">
+      <label>Dato<input type="date" id="slDato"></label>
+      <label>Ski (navn/par)<input type="text" id="slSki" placeholder="F.eks. Fischer Carbon Classic"></label>
+      <label>Lufttemp (°C)<input type="number" id="slTemp" step="0.5" placeholder="-3"></label>
+      <label>Snøtype<select id="slSnow">
+        <option value="">Velg…</option>
+        <option>nysnø</option><option>gammelsnø</option><option>kram snø</option>
+        <option>grov/våt snø</option><option>is</option><option>kunstsnø</option>
+      </select></label>
+      <label>Vær<select id="slVaer">
+        <option value="">Velg…</option>
+        <option>klarvær</option><option>lett skyet</option><option>overskyet</option>
+        <option>snøvær</option><option>regn</option><option>tåke</option>
+      </select></label>
+      <label>Glidprodukt<input type="text" id="slGlid" placeholder="F.eks. Toko HP Rød + PS6"></label>
+      <label>Festeprodukt<input type="text" id="slFeste" placeholder="F.eks. Swix V40 (valgfritt)"></label>
+      <label>Score<select id="slScore">
+        <option value="">–</option>
+        <option>⭐⭐⭐ Perfekt</option><option>⭐⭐ Meget god</option><option>⭐ God</option>
+        <option>Middels</option><option>Dårlig</option><option>Helt elendig</option>
+      </select></label>
+      <label class="span2">Kommentar<input type="text" id="slKomm" placeholder="Hva fungerte, hva ville du endret…"></label>
+    </div>
+    <div class="utest-actions">
+      <button class="btn-ut-add" onclick="saveSmorelogg()">💾 Lagre</button>
+      <button class="btn-ut-sec" onclick="exportTests('smorelogg_')">⬇️ CSV</button>
+      <button class="btn-ut-sec" onclick="exportTestsJSON('smorelogg_')">⬇️ JSON</button>
+      <label class="btn-ut-sec" style="cursor:pointer;margin:0">⬆️ Importer JSON<input type="file" accept=".json" style="display:none" onchange="importTests('smorelogg_',this)"></label>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <span id="slCount" class="ut-count"></span>
+    <input type="text" id="slSearch" class="ut-search" placeholder="Søk ski, produkt, kommentar…" oninput="renderSmorelogg()">
+  </div>
+  <div class="ut-table-wrap">
+    <table class="ut-table"><thead><tr>
+      <th>Dato</th><th>Ski</th><th>Temp</th><th>Snøtype</th><th>Vær</th>
+      <th>Glidprodukt</th><th>Festeprodukt</th><th>Score</th><th>Kommentar</th><th></th>
+    </tr></thead><tbody id="slBody"></tbody></table>
+  </div>
+</div>
+</div>
+
+<!-- ===== STRUKTURKALKULATOR TAB ===== -->
+<div id="struktur" class="tab">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">🏗️ Strukturkalkulator</h2>
+  <p class="section-note">Anbefalinger for skistruktur, slip og børsing basert på snøforhold.</p>
+  <div class="utest-grid" style="max-width:560px">
+    <label>Stilart<select id="strStilar" onchange="beregnStruktur()">
+      <option value="skoyting">Skøyting / staking</option>
+      <option value="klassisk">Klassisk</option>
+    </select></label>
+    <label>Lufttemperatur (°C)<input type="number" id="strTemp" step="1" placeholder="-3" oninput="beregnStruktur()"></label>
+    <label>Snøtype<select id="strSnow" onchange="beregnStruktur()">
+      <option value="">Velg…</option>
+      <option value="nysnø">Nysnø (løs, finkornet)</option>
+      <option value="grovkornet">Omdannet / grovkornet</option>
+      <option value="grov_vat">Grov / våt snø</option>
+      <option value="kunstsno">Kunstsnø</option>
+      <option value="is">Is / pakket is</option>
+      <option value="slush">Slush / sørpe</option>
+    </select></label>
+  </div>
+</div>
+<div class="card">
+  <div id="strResult"><p style="color:var(--muted);font-size:.88rem">Fyll inn temperatur og snøtype for å få anbefaling.</p></div>
+</div>
+<div class="card" style="margin-top:2px">
+  <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">ℹ️ Om strukturvalg</div>
+  <div style="font-size:.83rem;line-height:1.65;color:#444">
+    BSK-slipene er utviklet av Terje Fardal (landslagssliper siden 2010) og videreutviklet av Aleksander Bøttger hos Bull.
+    <strong>Skøyting/staking:</strong> BSK 5 (kaldest, tørr snø) → BSK 6 (allsidig bestselger) → BSK 7 (grovkornet/vått) → BSK 8Fin/8 (ekstremt vått).
+    <strong>Klassisk:</strong> BSK 6 (kald tørr) → BSK 7 (allsidig, anbefales som eneste par) → BSK 8 (vått/grovkornet).
+    <em>Rill er utviklet for å fungere svært godt med BSK-slipene og hever nesten alltid ytelsen.</em>
+    Jerntemperatur er veiledende – sjekk alltid produktets anvisning.
+  </div>
+</div>
+</div>
+
+<!-- ===== VEDLIKEHOLDSPLAN TAB ===== -->
+<div id="vedlikehold" class="tab" style="max-width:none">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">🔧 Vedlikeholdsplan</h2>
+  <p class="section-note">Hold oversikt over når skiene sist ble vasket, mettet, slipt og polert. Grønn = OK · Gul = snart på tide · Rød = forfalt.</p>
+  <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;max-width:500px">
+    <div class="field" style="flex:1;min-width:160px;margin-bottom:0">
+      <label>Ski / par-navn</label>
+      <input type="text" id="vSkiNavn" placeholder="F.eks. Fischer Carbon" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-size:.9rem">
+    </div>
+    <div class="field" style="width:100px;margin-bottom:0">
+      <label>Lengde (cm)</label>
+      <input type="number" id="vSkiLengde" placeholder="197" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-size:.9rem">
+    </div>
+    <button class="btn-ut-add" onclick="addSki()" style="margin-bottom:0">➕ Legg til</button>
+  </div>
+</div>
+<div id="vBody"></div>
+<div class="card" style="margin-top:2px">
+  <span id="vCount" class="ut-count"></span>
+  <div style="font-size:.76rem;color:var(--muted);margin-top:6px;line-height:1.6">
+    <strong>Terskler:</strong> Vask → gul etter 14 d, rød etter 30 d &nbsp;·&nbsp;
+    Metting → gul etter 3 mnd, rød etter 1 år &nbsp;·&nbsp;
+    Slip → gul etter 6 mnd, rød etter 2 år &nbsp;·&nbsp;
+    Polering → gul etter 30 d, rød etter 90 d
+  </div>
+</div>
+</div>
+
+<!-- ===== DEL TIPS TAB ===== -->
+<div id="delTips" class="tab">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">📤 Del smøretips</h2>
+  <p class="section-note">Generer en kort oppsummering av dagens smøring basert på valgte forhold. Oppdater forholdene i Gliding-fanen først.</p>
+  <button class="btn-ut-add" onclick="oppdaterDelPreview()">🔄 Generer tips</button>
+</div>
+<div class="card" style="margin-bottom:14px">
+  <div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Forhåndsvisning</div>
+  <pre id="delPreview" style="background:var(--bg);border-radius:10px;padding:14px;font-size:.84rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;border:1.5px solid var(--border);margin:0;font-family:inherit;color:var(--text)">Trykk «Generer tips» for å lage en delemelding.</pre>
+</div>
+<div class="card">
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button id="kopierBtn" class="btn-ut-add" onclick="kopierDelTips()">📋 Kopier tekst</button>
+    <button class="btn-ut-sec" onclick="delTipsDel()">📤 Del (mobil)</button>
+  </div>
+  <div style="font-size:.76rem;color:var(--muted);margin-top:10px">«Del»-knappen bruker enhetens innebygde delefunksjon (Messenger, SMS, e-post osv.) på mobil.</div>
+</div>
+</div>
+
+<!-- ===== PWA / INSTALLER TAB ===== -->
+<div id="pwaInfo" class="tab">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="margin-bottom:4px">📲 Installer som app</h2>
+  <p class="section-note">Smøreassistenten kan installeres som en app på telefon og nettbrett – ingen App Store nødvendig.</p>
+  <button id="installBtnPage" onclick="installPWA()" style="display:none;background:linear-gradient(135deg,var(--blue),#0d3f77);color:#fff;border:none;border-radius:10px;padding:12px 24px;font-size:.95rem;font-weight:700;cursor:pointer;margin-bottom:16px">📲 Installer nå (Chrome/Android)</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+  <div class="card">
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+      <span style="background:#000;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">iPhone / iPad</span> iOS Safari
+    </div>
+    <ol style="font-size:.87rem;line-height:1.8;margin:0;padding-left:20px;color:#444">
+      <li>Åpne <strong>smoreassistent.html</strong> i Safari (ikke Chrome)</li>
+      <li>Trykk på <strong>Del-ikonet</strong> nederst i skjermen (firkant med pil opp)</li>
+      <li>Scroll ned og velg <strong>«Legg til på hjemskjerm»</strong></li>
+      <li>Gi appen et navn og trykk <strong>«Legg til»</strong></li>
+      <li>Appen dukker opp på hjemskjermen og åpner i fullskjerm uten nettleserknapper</li>
+    </ol>
+    <div class="tip-box" style="margin-top:10px">💡 For at installasjonen skal fungere optimalt, bør filen ligge på en nettadresse (f.eks. GitHub Pages). LocalStorage-data beholdes mellom besøk.</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+      <span style="background:#4285f4;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">Android</span> Chrome
+    </div>
+    <ol style="font-size:.87rem;line-height:1.8;margin:0;padding-left:20px;color:#444">
+      <li>Åpne siden i Chrome</li>
+      <li>Trykk på menyknappen (<strong>⋮</strong>) øverst til høyre</li>
+      <li>Velg <strong>«Legg til på startskjermen»</strong> eller «Installer app»</li>
+      <li>Bekreft installasjonen</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+      <span style="background:#1a5fa8;color:#fff;border-radius:8px;padding:3px 9px;font-size:.75rem;font-weight:700">PC / Mac</span> Chrome / Edge
+    </div>
+    <ol style="font-size:.87rem;line-height:1.8;margin:0;padding-left:20px;color:#444">
+      <li>Åpne siden i Chrome eller Edge</li>
+      <li>Klikk på <strong>installer-ikonet</strong> (⊕) i adressefeltet</li>
+      <li>Klikk <strong>«Installer»</strong></li>
+      <li>Appen åpner i eget vindu uten nettleserknapper</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:8px">🌐 GitHub Pages – anbefalt for deling</div>
+    <div style="font-size:.86rem;color:#444;line-height:1.65">
+      For best mulig opplevelse (og for å kunne dele med andre) bør filen legges på
+      <a href="https://pages.github.com" target="_blank" style="color:var(--blue);font-weight:600">GitHub Pages</a>.
+      Da får du en permanent URL som fungerer på alle enheter, og offline-caching aktiveres automatisk.
+    </div>
+  </div>
+</div>
+</div>
+
 </body>
 </html>
-                                                                                                                                                   
+                                                                                                                        
