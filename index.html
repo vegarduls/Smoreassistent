@@ -398,6 +398,7 @@ nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
   </div>
 </div>
 
+
 <div class="card" id="scoringInfo" style="margin-top:8px">
   <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleScoring()">
     <h2 style="margin-bottom:0">ℹ️ Slik beregnes anbefalingene</h2>
@@ -608,6 +609,7 @@ nav button:hover:not(.active){color:#fff;background:rgba(255,255,255,0.05);}
   <button class="btn" onclick="getFestesmoring()">🔍 Finn festesmøring</button>
 </div>
 <div id="festeResults"></div>
+
 
 <div class="card" style="margin-top:8px">
   <h2>📚 Generelt om festesmøring</h2>
@@ -917,6 +919,18 @@ function findRecommendations(){
   for(const p of s.products){if(!seen.has(p.name)&&top3.length<3){seen.add(p.name);top3.push(p);}}
   let html=`<div class="result-header">🏆 Anbefalte produkter<div class="match-info">Test ${formatDate(s.dato)} · Treff: ${pct}% · ${tempBadge(s.tempLuft)} · ${s.snowType||'–'}<br><em>"${s.comment}"</em></div></div>`;
   for(const p of top3){
+    const _gk='g'+(_dc++);
+    const _gLoc=document.getElementById('locSearch')?.value||'';
+    _dstore[_gk]='🎿 '+p.name+' – Glidprosjektet\n'
+      +new Date().toLocaleDateString('no-NO',{day:'numeric',month:'long',year:'numeric'})+'\n'
+      +(_gLoc?'📍 '+_gLoc+'\n':'')
+      +'🌡️ '+tempBadge(s.tempLuft)+' · '+pct+'% treff · '+formatDate(s.dato)+'\n'
+      +(s.comment?'"'+s.comment+'"\n':'')
+      +'\n'+p.name+(p.type?' ('+p.type+')':'')+'\n'
+      +'📥 Pålegging: '+p.paaleg+'\n'
+      +'🖌️ Avtagning: '+p.avtagning
+      +(p.tip?'\n💡 '+p.tip:'')
+      +'\n\n📱 Smøreassistenten';
     html+=`<div class="product-card">
       <div style="display:flex;align-items:flex-start;gap:7px"><span class="rank">${rankEmoji(p.rank)}</span><div><div class="product-name">${p.name}</div><div class="product-type">${p.type}</div></div></div>
       <div class="method-section">
@@ -924,7 +938,10 @@ function findRecommendations(){
         <div class="method-box"><div class="method-label">🖌️ Avtagning & børsting</div><div class="method-text">${p.avtagning}</div></div>
       </div>
       ${p.tip?`<div class="winner-tip">${p.tip}</div>`:''}
-      <a class="product-link" href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.name.split('(')[0].trim())}" target="_blank">🔗 Søk på bull-ski-kajakk.no →</a>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;flex-wrap:wrap;gap:6px">
+        <button onclick="delTekst('${_gk}')" style="background:var(--blue);color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">📤 Del</button>
+        <a class="product-link" href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.name.split('(')[0].trim())}" target="_blank" style="margin-top:0">🔗 Søk på bull-ski-kajakk.no →</a>
+      </div>
     </div>`;
   }
   const runners=scored.slice(1,3).filter(x=>x.score>0.35);
@@ -946,6 +963,15 @@ function scoreBullProduct(p,temp,snow,moist){
 }
 const catLabels={underlag:{label:'📦 Underlagsglider',desc:'Legges i bunnen under toppulver eller flytende.'},pulver_kald:{label:'❄️ Kalde pulvere',desc:'Under -8°C, tørr og kald snø.'},pulver_medium:{label:'🎯 Medium/universalpulvere',desc:'Det store spennet fra -10 til +5°C.'},pulver_varm:{label:'☀️ Varme pulvere',desc:'Plussgrader, vått og grovkornet.'},flytende:{label:'💧 Flytende glidere',desc:'Liquid-produkter, alene eller som topping.'},ullblokk:{label:'🧶 Ullblokker',desc:'Roteres inn med ullkorken.'}};
 
+let _dc=0;const _dstore={};
+function delTekst(k){
+  const tekst=_dstore[k]||'';
+  const orig=event&&event.target?event.target.textContent:'';
+  const btn=event&&event.target?event.target:null;
+  if(navigator.share){navigator.share({title:'Smøretips',text:tekst}).catch(()=>{});}
+  else{navigator.clipboard.writeText(tekst).then(()=>{if(btn){btn.textContent='✅ Kopiert!';setTimeout(()=>{btn.textContent=orig;},2000);}}).catch(()=>alert('Merk og kopier manuelt.'));}
+}
+
 function findBullRecs(){
   const temp=parseFloat(document.getElementById('bullTemp').value);
   const snow=document.getElementById('bullSnow').value;
@@ -960,6 +986,21 @@ function findBullRecs(){
     html+=`<div class="bull-section"><div class="bull-section-header">${label}</div><p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">${desc}</p>`;
     for(const p of scored){
       const pct=Math.round(p.score*100);
+      const _bk='b'+(_dc++);
+      const _bLoc=document.getElementById('locSearch')?.value||'';
+      const _bTemp=parseFloat(document.getElementById('bullTemp').value);
+      const _bSnow=document.getElementById('bullSnow').value;
+      const _bSnowLbl={'nysnø':'Nysnø','grovkornet':'Omdannet/grov','grov_vat':'Grov/våt','kunstsno':'Kunstsnø','kompakt_vat':'Kompakt/våt','slush':'Slush'};
+      _dstore[_bk]='🎿 '+p.name+' – Smøretips\n'
+        +new Date().toLocaleDateString('no-NO',{day:'numeric',month:'long',year:'numeric'})+'\n'
+        +(_bLoc?'📍 '+_bLoc+'\n':'')
+        +(!isNaN(_bTemp)?'🌡️ '+(_bTemp>0?'+':'')+_bTemp+'°C':'')
+        +(_bSnow?' | ❄️ '+(_bSnowLbl[_bSnow]||_bSnow):'')
+        +'\n\n'+label+'\n'
+        +p.name+' ('+p.tempMin+'° / '+(p.tempMax>0?'+':'')+p.tempMax+'°C)\n'
+        +p.desc
+        +(p.tip?'\n💡 '+p.tip:'')
+        +'\n\n📱 Smøreassistenten';
       html+=`<div class="bull-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <div class="bc-name">${p.name}<span class="bc-temp">${p.tempMin}° / ${p.tempMax}°</span></div>
@@ -967,9 +1008,12 @@ function findBullRecs(){
         </div>
         <div class="bc-desc">${p.desc}</div>
         ${p.tip?`<div class="bc-tip">💡 ${p.tip}</div>`:''}
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;flex-wrap:wrap;gap:6px">
           <span class="bc-price">${p.price}</span>
-          <a href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.name)}" target="_blank" class="product-link" style="margin-top:0">🔗 Se på bull-ski-kajakk.no →</a>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button onclick="delTekst('${_bk}')" style="background:var(--blue);color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer">📤 Del</button>
+            <a href="https://bull-ski-kajakk.no/search?q=${encodeURIComponent(p.name)}" target="_blank" class="product-link" style="margin-top:0">🔗 Se på bull-ski-kajakk.no →</a>
+          </div>
         </div>
       </div>`;
     }
@@ -1103,6 +1147,23 @@ function getFestesmoring(){
   html+=`</div>`;
   if(match.tip)html+=`<div class="tip-box">⚠️ ${match.tip}</div>`;
   if(match.sources&&match.sources.length){html+=`<div class="source-box"><strong>Kilder:</strong><br>`;for(const s of match.sources){html+=`• <a href="${s.url}" target="_blank">${s.name}</a>${s.note?` – <em>"${s.note}"</em>`:''}<br>`;}html+='</div>';}
+  // Build share text and add share button inside feste-rec
+  const _fk='f'+(_dc++);
+  const _fLoc=document.getElementById('festeLocSearch')?.value||document.getElementById('locSearch')?.value||'';
+  const _fSnow=document.getElementById('festeSnow')?.value||document.getElementById('bullSnow')?.value||'';
+  const _fSnowLbl={'nysnø':'Nysnø','gammel':'Gammel snø','is':'Is','':''};
+  _dstore[_fk]='🎿 Festesmøring – '+new Date().toLocaleDateString('no-NO',{day:'numeric',month:'long',year:'numeric'})+'\n'
+    +(_fLoc?'📍 '+_fLoc+'\n':'')
+    +'🌡️ '+(t>0?'+':'')+t+'°C'
+    +(_fSnow?' | ❄️ '+(_fSnowLbl[_fSnow]||_fSnow):'')
+    +'\n\n'+match.header+'\n'+(match.label?match.label+'\n':'')
+    +'\nProdukter:\n'+match.products.map((p,i)=>'  '+(i+1)+'. '+p.name+' – '+p.desc).join('\n')
+    +'\n\nFremgangsmåte:\n'+match.steps.map((s,i)=>'  '+(i+1)+'. '+s).join('\n')
+    +(match.tip?'\n\n💡 '+match.tip:'')
+    +'\n\n📱 Smøreassistenten';
+  html+=`<div style="padding:10px 16px 14px;border-top:1px solid var(--border);margin-top:4px">
+    <button onclick="delTekst('${_fk}')" style="background:var(--blue);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px">📤 Del tips + fremgangsmåte</button>
+  </div>`;
   html+=`</div></div>`;
   out.innerHTML=html;
 }
@@ -1804,28 +1865,70 @@ function renderVedlikehold(){
 
 /* ==================== DEL TIPS ==================== */
 function genererDelTekst(){
-  const temp=document.getElementById('bullTemp')?.value;
-  const snow=document.getElementById('bullSnow')?.value;
-  const hum=document.getElementById('bullMoisture')?.value;
+  const tempVal=document.getElementById('bullTemp')?.value;
+  const snow=document.getElementById('bullSnow')?.value||'';
+  const humVal=document.getElementById('bullMoisture')?.value;
   const sted=document.getElementById('locSearch')?.value||'';
+  const temp=parseFloat(tempVal);
+  const hum=parseInt(humVal)||70;
   const snowLbl2={'nysnø':'Nysnø','grovkornet':'Grovkornet/omdannet','grov_vat':'Grov/våt',
-    'kunstsno':'Kunstsnø','kompakt_vat':'Kompakt/våt','slush':'Slush','':(snow||'Ukjent')};
+    'kunstsno':'Kunstsnø','kompakt_vat':'Kompakt/våt','slush':'Slush'};
   let tekst=`🎿 Smøretips – ${new Date().toLocaleDateString('no-NO',{day:'numeric',month:'long',year:'numeric'})}\n`;
   if(sted)tekst+=`📍 Sted: ${sted}\n`;
-  if(temp!==undefined&&temp!=='')tekst+=`🌡️ Temperatur: ${parseFloat(temp)>0?'+':''}${temp}°C\n`;
+  if(!isNaN(temp))tekst+=`🌡️ Temperatur: ${temp>0?'+':''}${temp}°C\n`;
   if(snow)tekst+=`❄️ Snøtype: ${snowLbl2[snow]||snow}\n`;
-  if(hum)tekst+=`💧 Fuktighet: ${hum}%\n`;
-  // Top recommendations from bull
-  if(typeof findBullRecs==='function'&&temp!==''){
+  if(humVal)tekst+=`💧 Fuktighet: ${humVal}%\n`;
+
+  if(!isNaN(temp)){
+    // --- Bull-anbefalinger direkte fra data ---
     try{
-      findBullRecs();
-      const cards=document.querySelectorAll('#bullRecBox .product-name');
-      if(cards.length){
+      const catOrder=['underlag','pulver_kald','pulver_medium','pulver_varm','flytende','ullblokk'];
+      const catN={'underlag':'Underlagsglider','pulver_kald':'Pulver kald','pulver_medium':'Pulver medium',
+        'pulver_varm':'Pulver varm','flytende':'Flytende','ullblokk':'Ullblokk'};
+      const hits=[];
+      for(const cat of catOrder){
+        const prods=(bullData[cat]||[]).map(p=>({...p,score:scoreBullProduct(p,temp,snow,hum)}))
+          .filter(p=>p.score>0.4).sort((a,b)=>b.score-a.score);
+        if(prods.length)hits.push({cat:catN[cat],prod:prods[0]});
+      }
+      if(hits.length){
         tekst+='\n🏆 Bull-anbefalinger:\n';
-        cards.forEach((c,i)=>{if(i<3)tekst+=`  ${i+1}. ${c.textContent.trim()}\n`;});
+        hits.forEach(({cat,prod})=>{
+          tekst+=`  [${cat}] ${prod.name} (${prod.tempMin}° / ${prod.tempMax > 0?'+':''}${prod.tempMax}°C)\n`;
+        });
+      }
+    }catch(e){}
+
+    // --- Glidprosjekt testdata ---
+    try{
+      if(typeof findBestSessions==='function'){
+        const sessions=findBestSessions(temp,hum,snow);
+        const best=sessions[0];
+        if(best&&best.score>0.25){
+          const s=best.session;
+          tekst+=`\n📊 Testdata (${Math.round(best.score*100)}% treff – ${formatDate?formatDate(s.dato):s.dato}):\n`;
+          const seen=new Set();const top3=[];
+          for(const p of s.products){if(!seen.has(p.name)&&top3.length<3){seen.add(p.name);top3.push(p);}}
+          top3.forEach((p,i)=>{tekst+=`  ${i+1}. ${p.name}\n`;});
+        }
+      }
+    }catch(e){}
+
+    // --- Festesmøring ---
+    try{
+      const festeTemp=parseFloat(document.getElementById('festeTemp')?.value);
+      const festeSnow=document.getElementById('festeSnow')?.value;
+      if(!isNaN(festeTemp)&&festeSnow){
+        const match=festeProds.filter(p=>festeTemp>=p.tempMin-0.5&&festeTemp<=p.tempMax+0.5)
+          .sort((a,b)=>Math.abs((a.tempMin+a.tempMax)/2-festeTemp)-Math.abs((b.tempMin+b.tempMax)/2-festeTemp));
+        if(match.length){
+          tekst+=`\n🎿 Festesmøring (${festeTemp > 0?'+':''}${festeTemp}°C):\n`;
+          match.slice(0,2).forEach((p,i)=>{tekst+=`  ${i+1}. ${p.name} – ${p.snow}\n`;});
+        }
       }
     }catch(e){}
   }
+
   tekst+='\n📱 Generert av Smøreassistenten';
   return tekst;
 }
@@ -1850,6 +1953,19 @@ function kopierDelTips(){
     const b=document.getElementById('kopierBtn');
     if(b){b.textContent='✅ Kopiert!';setTimeout(()=>{b.textContent='📋 Kopier tekst';},2000);}
   }).catch(()=>alert('Merk teksten og kopier manuelt.'));
+}
+function delTipsInline(btnId){
+  const tekst=genererDelTekst();
+  const btn=btnId?document.getElementById(btnId):null;
+  const orig=btn?btn.textContent:'';
+  if(navigator.share){
+    navigator.share({title:'Smøretips',text:tekst}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(tekst).then(()=>{
+      if(btn){btn.textContent='✅ Kopiert!';setTimeout(()=>{btn.textContent=orig;},2000);}
+      else alert('✅ Kopiert til utklippstavlen!');
+    }).catch(()=>alert('Merk teksten og kopier manuelt.'));
+  }
 }
 
 </script>
